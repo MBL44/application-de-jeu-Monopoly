@@ -1,0 +1,1040 @@
+"use strict";
+
+const STORAGE_KEY = "monopoly-bank-game-v1";
+const CASES_STORAGE_KEY = "monopoly-authority-cases-v1";
+const BANK_ID = "bank";
+const MAX_PLAYERS = 6;
+const MAX_AMOUNT = 999999999;
+const VALID_VIEWS = ["hub", "board", "bank", "properties", "travel", "authority", "pay", "admin"];
+
+const BOARD_TILES = [
+  "Départ", "Boulevard de Belleville", "Caisse de communauté", "Rue Lecourbe", "Impôts sur le revenu",
+  "Gare Montparnasse", "Rue de Vaugirard", "Chance", "Rue de Courcelles", "Avenue de la République",
+  "Prison / simple visite", "Boulevard de la Villette", "Compagnie d'électricité", "Avenue de Neuilly",
+  "Rue de Paradis", "Gare de Lyon", "Avenue Mozart", "Caisse de communauté", "Boulevard Saint-Michel",
+  "Place Pigalle", "Parc gratuit", "Avenue Matignon", "Chance", "Boulevard Malesherbes",
+  "Avenue Henri-Martin", "Gare du Nord", "Faubourg Saint-Honoré", "Place de la Bourse",
+  "Compagnie des eaux", "Rue La Fayette", "Allez en prison", "Avenue de Breteuil", "Avenue Foch",
+  "Caisse de communauté", "Boulevard des Capucines", "Gare Saint-Lazare", "Chance",
+  "Avenue des Champs-Élysées", "Taxe de luxe", "Rue de la Paix",
+];
+
+const PROPERTIES = [
+  { id: "belleville", name: "Boulevard de Belleville", group: "Marron", color: "brown", price: 60, houseCost: 50, tile: 1 },
+  { id: "lecourbe", name: "Rue Lecourbe", group: "Marron", color: "brown", price: 60, houseCost: 50, tile: 3 },
+  { id: "vaugirard", name: "Rue de Vaugirard", group: "Bleu clair", color: "light-blue", price: 100, houseCost: 50, tile: 6 },
+  { id: "courcelles", name: "Rue de Courcelles", group: "Bleu clair", color: "light-blue", price: 100, houseCost: 50, tile: 8 },
+  { id: "republique", name: "Avenue de la République", group: "Bleu clair", color: "light-blue", price: 120, houseCost: 50, tile: 9 },
+  { id: "villette", name: "Boulevard de la Villette", group: "Rose", color: "pink", price: 140, houseCost: 100, tile: 11 },
+  { id: "neuilly", name: "Avenue de Neuilly", group: "Rose", color: "pink", price: 140, houseCost: 100, tile: 13 },
+  { id: "paradis", name: "Rue de Paradis", group: "Rose", color: "pink", price: 160, houseCost: 100, tile: 14 },
+  { id: "mozart", name: "Avenue Mozart", group: "Orange", color: "orange", price: 180, houseCost: 100, tile: 16 },
+  { id: "saint-michel", name: "Boulevard Saint-Michel", group: "Orange", color: "orange", price: 180, houseCost: 100, tile: 18 },
+  { id: "pigalle", name: "Place Pigalle", group: "Orange", color: "orange", price: 200, houseCost: 100, tile: 19 },
+  { id: "matignon", name: "Avenue Matignon", group: "Rouge", color: "red", price: 220, houseCost: 150, tile: 21 },
+  { id: "malesherbes", name: "Boulevard Malesherbes", group: "Rouge", color: "red", price: 220, houseCost: 150, tile: 23 },
+  { id: "henri-martin", name: "Avenue Henri-Martin", group: "Rouge", color: "red", price: 240, houseCost: 150, tile: 24 },
+  { id: "faubourg", name: "Faubourg Saint-Honoré", group: "Jaune", color: "yellow", price: 260, houseCost: 150, tile: 26 },
+  { id: "bourse", name: "Place de la Bourse", group: "Jaune", color: "yellow", price: 260, houseCost: 150, tile: 27 },
+  { id: "lafayette", name: "Rue La Fayette", group: "Jaune", color: "yellow", price: 280, houseCost: 150, tile: 29 },
+  { id: "breteuil", name: "Avenue de Breteuil", group: "Vert", color: "green", price: 300, houseCost: 200, tile: 31 },
+  { id: "foch", name: "Avenue Foch", group: "Vert", color: "green", price: 320, houseCost: 200, tile: 32 },
+  { id: "capucines", name: "Boulevard des Capucines", group: "Vert", color: "green", price: 320, houseCost: 200, tile: 34 },
+  { id: "champs-elysees", name: "Avenue des Champs-Élysées", group: "Bleu foncé", color: "dark-blue", price: 350, houseCost: 200, tile: 37 },
+  { id: "paix", name: "Rue de la Paix", group: "Bleu foncé", color: "dark-blue", price: 400, houseCost: 200, tile: 39 },
+  { id: "gare-montparnasse", name: "Gare Montparnasse", group: "Gares", color: "rail", type: "station", price: 200, tile: 5 },
+  { id: "gare-lyon", name: "Gare de Lyon", group: "Gares", color: "rail", type: "station", price: 200, tile: 15 },
+  { id: "gare-nord", name: "Gare du Nord", group: "Gares", color: "rail", type: "station", price: 200, tile: 25 },
+  { id: "gare-saint-lazare", name: "Gare Saint-Lazare", group: "Gares", color: "rail", type: "station", price: 200, tile: 35 },
+  { id: "electricite", name: "Compagnie d'électricité", group: "Compagnies", color: "utility", type: "utility", price: 150, tile: 12 },
+  { id: "eaux", name: "Compagnie des eaux", group: "Compagnies", color: "utility", type: "utility", price: 150, tile: 28 },
+];
+
+const TRAVEL_OFFERS = [
+  { id: "escale-paris", title: "Escapade parisienne", place: "Paris, France", nights: 2, price: 180, tone: "travel-paris", tag: "Séjour citadin" },
+  { id: "train-lyon", title: "Cap sur Lyon", place: "Lyon, France", nights: 1, price: 120, tone: "travel-lyon", tag: "Escale en train" },
+  { id: "weekend-cote", title: "Week-end en bord de mer", place: "Côte d'Azur, France", nights: 3, price: 260, tone: "travel-coast", tag: "Coup de cœur" },
+];
+
+const setupScreen = document.querySelector("#bank-setup-screen");
+const bankGameScreen = document.querySelector("#bank-game-screen");
+const setupForm = document.querySelector("#setup-form");
+const setupPlayers = document.querySelector("#setup-players");
+const startingBalanceInput = document.querySelector("#starting-balance");
+const transactionForm = document.querySelector("#transaction-form");
+const payerSelect = document.querySelector("#payer-select");
+const receiverSelect = document.querySelector("#receiver-select");
+const statusMessage = document.querySelector("#status-message");
+const propertiesList = document.querySelector("#properties-list");
+const payItemSelect = document.querySelector("#pay-item");
+
+let state = loadGame();
+let declarationCases = loadCases();
+let currentView = "hub";
+
+function loadGame() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (!saved) return null;
+
+  try {
+    const parsed = JSON.parse(saved);
+    if (
+      !parsed ||
+      !Array.isArray(parsed.players) ||
+      !Array.isArray(parsed.history) ||
+      parsed.players.length < 2 ||
+      parsed.players.length > MAX_PLAYERS ||
+      parsed.players.some((player) =>
+        !player ||
+        typeof player.id !== "string" ||
+        typeof player.name !== "string" ||
+        !Number.isSafeInteger(player.balance)
+      )
+    ) {
+      throw new Error("La partie sauvegardée est invalide.");
+    }
+
+    parsed.positions = parsed.positions || Object.fromEntries(parsed.players.map((player) => [player.id, 0]));
+    parsed.activePlayer = Number.isInteger(parsed.activePlayer) ? parsed.activePlayer % parsed.players.length : 0;
+    parsed.doubles = parsed.doubles || {};
+    parsed.owners = parsed.owners || {};
+    parsed.buildings = parsed.buildings || {};
+    parsed.boardLog = Array.isArray(parsed.boardLog) ? parsed.boardLog : [];
+    return parsed;
+  } catch (error) {
+    statusMessage.textContent = `Impossible de lire la partie sauvegardée : ${error.message}`;
+    return null;
+  }
+}
+
+function saveGame() {
+  try {
+    if (state) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    else localStorage.removeItem(STORAGE_KEY);
+    return true;
+  } catch (error) {
+    showStatus(`La sauvegarde a échoué : ${error.message}`);
+    return false;
+  }
+}
+
+function loadCases() {
+  const saved = localStorage.getItem(CASES_STORAGE_KEY);
+  if (!saved) return [];
+  try {
+    const parsed = JSON.parse(saved);
+    if (!Array.isArray(parsed)) throw new Error("Les dossiers sauvegardés sont invalides.");
+    return parsed;
+  } catch (error) {
+    showStatus(`Impossible de lire les déclarations sauvegardées : ${error.message}`);
+    return [];
+  }
+}
+
+function saveCases() {
+  try {
+    localStorage.setItem(CASES_STORAGE_KEY, JSON.stringify(declarationCases));
+  } catch (error) {
+    showStatus(`La sauvegarde du dossier a échoué : ${error.message}`);
+  }
+}
+
+function showStatus(message) {
+  statusMessage.textContent = message;
+}
+
+function clearStatus() {
+  statusMessage.textContent = "";
+}
+
+function formatMoney(value) {
+  return `${new Intl.NumberFormat("fr-FR").format(value)} M`;
+}
+
+function escapeText(value) {
+  return String(value);
+}
+
+function makeSetupPlayer(name = "", removable = true) {
+  if (setupPlayers.children.length >= MAX_PLAYERS) {
+    showStatus(`Une partie ne peut pas dépasser ${MAX_PLAYERS} joueurs.`);
+    return;
+  }
+
+  const row = document.createElement("div");
+  row.className = "setup-player-row";
+  const number = document.createElement("span");
+  number.className = "player-number";
+  number.textContent = String(setupPlayers.children.length + 1).padStart(2, "0");
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.name = "playerName";
+  input.maxLength = 24;
+  input.placeholder = `Joueur ${setupPlayers.children.length + 1}`;
+  input.autocomplete = "off";
+  input.value = name;
+  input.setAttribute("aria-label", `Nom du joueur ${setupPlayers.children.length + 1}`);
+  input.required = true;
+  row.append(number, input);
+
+  if (removable && setupPlayers.children.length >= 2) {
+    const removeButton = document.createElement("button");
+    removeButton.className = "remove-player-button";
+    removeButton.type = "button";
+    removeButton.textContent = "×";
+    removeButton.setAttribute("aria-label", `Retirer le joueur ${setupPlayers.children.length + 1}`);
+    removeButton.addEventListener("click", () => {
+      row.remove();
+      refreshSetupPlayerNumbers();
+    });
+    row.append(removeButton);
+  }
+  setupPlayers.append(row);
+}
+
+function refreshSetupPlayerNumbers() {
+  [...setupPlayers.children].forEach((row, index) => {
+    const input = row.querySelector("input");
+    row.querySelector(".player-number").textContent = String(index + 1).padStart(2, "0");
+    input.placeholder = `Joueur ${index + 1}`;
+    input.setAttribute("aria-label", `Nom du joueur ${index + 1}`);
+    const removeButton = row.querySelector(".remove-player-button");
+    if (removeButton) removeButton.setAttribute("aria-label", `Retirer le joueur ${index + 1}`);
+  });
+}
+
+function navigateTo(view) {
+  if (!VALID_VIEWS.includes(view)) view = "hub";
+  currentView = view;
+  document.querySelectorAll(".view").forEach((element) => {
+    element.hidden = element.dataset.view !== view;
+  });
+  document.querySelectorAll(".app-nav [data-view]").forEach((button) => {
+    button.classList.toggle("active", button.dataset.view === view);
+    if (button.dataset.view === view) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+  if (window.location.hash !== `#${view}`) window.location.hash = view;
+  clearStatus();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderAll() {
+  renderHub();
+  renderBank();
+  renderBoard();
+  renderProperties();
+  renderTravel();
+  renderAuthority();
+  renderPay();
+  renderAdmin();
+}
+
+function playerById(id) {
+  return state && state.players.find((player) => player.id === id);
+}
+
+function playerName(id) {
+  if (id === BANK_ID) return "Banque";
+  const player = playerById(id);
+  return player ? player.name : "Joueur";
+}
+
+function addActivity(text) {
+  if (!state) return;
+  state.boardLog.unshift({
+    text,
+    time: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
+    timestamp: Date.now(),
+  });
+  state.boardLog = state.boardLog.slice(0, 20);
+}
+
+function recordTransaction(from, to, amount, description, metadata = {}) {
+  if (!state || from === to || !Number.isSafeInteger(amount) || amount <= 0 || amount > MAX_AMOUNT) return false;
+
+  const changes = {};
+  if (from !== BANK_ID) changes[from] = -amount;
+  if (to !== BANK_ID) changes[to] = amount;
+  state.players.forEach((player) => {
+    if (changes[player.id]) player.balance += changes[player.id];
+  });
+  const transaction = {
+    from,
+    to,
+    amount,
+    description,
+    time: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
+    timestamp: Date.now(),
+    changes,
+    metadata,
+  };
+  state.history.push(transaction);
+  saveGame();
+  return true;
+}
+
+function renderHub() {
+  const playerCount = document.querySelector("#hub-player-count");
+  const gameStatus = document.querySelector("#hub-game-status");
+  const lastActivity = document.querySelector("#hub-last-activity");
+  const activityList = document.querySelector("#hub-activity-list");
+  const active = Boolean(state);
+
+  playerCount.textContent = active ? String(state.players.length).padStart(2, "0") : "—";
+  gameStatus.textContent = active ? `${state.players.length} joueurs · partie active` : "Aucune partie active";
+  const recent = active ? [
+    ...state.boardLog,
+    ...state.history.map((item) => ({
+      text: `${playerName(item.from)} → ${playerName(item.to)} · ${formatMoney(item.amount)}${item.description ? ` · ${item.description}` : ""}`,
+      time: item.time,
+      timestamp: item.timestamp || 0,
+    })),
+  ].sort((a, b) => b.timestamp - a.timestamp) : [];
+  lastActivity.textContent = recent.length ? recent[0].time : "—";
+  activityList.replaceChildren();
+
+  if (!recent.length) {
+    const empty = document.createElement("li");
+    empty.className = "activity-empty";
+    empty.textContent = "Aucune activité pour le moment. Créez une partie pour commencer.";
+    activityList.append(empty);
+    return;
+  }
+
+  recent.slice(0, 4).forEach((event) => {
+    const item = document.createElement("li");
+    const icon = document.createElement("span");
+    icon.className = "activity-bullet";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = "↗";
+    const text = document.createElement("span");
+    text.className = "activity-text";
+    text.textContent = escapeText(event.text);
+    const time = document.createElement("time");
+    time.textContent = event.time;
+    item.append(icon, text, time);
+    activityList.append(item);
+  });
+}
+
+function renderBank() {
+  const hasGame = Boolean(state);
+  setupScreen.hidden = hasGame;
+  bankGameScreen.hidden = !hasGame;
+  if (!hasGame) return;
+
+  document.querySelector("#player-count").textContent = String(state.players.length);
+  document.querySelector("#history-count").textContent = String(state.history.length);
+  renderBankPlayers();
+  renderBankSelects();
+  renderBankHistory();
+}
+
+function renderBankPlayers() {
+  const list = document.querySelector("#players-list");
+  list.replaceChildren();
+  state.players.forEach((player, index) => {
+    const card = document.createElement("div");
+    card.className = "player-card";
+    const identity = document.createElement("div");
+    identity.className = "player-identity";
+    const avatar = document.createElement("span");
+    avatar.className = "player-avatar";
+    avatar.textContent = player.name.trim().charAt(0).toLocaleUpperCase("fr-FR");
+    const details = document.createElement("div");
+    details.style.minWidth = "0";
+    const name = document.createElement("div");
+    name.className = "player-name";
+    name.textContent = player.name;
+    const label = document.createElement("div");
+    label.className = "player-label";
+    label.textContent = `Joueur ${String(index + 1).padStart(2, "0")}${state.activePlayer === index ? " · À vous" : ""}`;
+    details.append(name, label);
+    identity.append(avatar, details);
+
+    const balance = document.createElement("span");
+    balance.className = `player-balance${player.balance < 0 ? " negative" : ""}`;
+    balance.textContent = formatMoney(player.balance);
+    card.append(identity, balance);
+    list.append(card);
+  });
+}
+
+function renderBankSelects() {
+  const selectedPayer = payerSelect.value;
+  const selectedReceiver = receiverSelect.value;
+  payerSelect.replaceChildren(new Option("Banque", BANK_ID));
+  receiverSelect.replaceChildren(new Option("Banque", BANK_ID));
+  state.players.forEach((player) => {
+    payerSelect.add(new Option(player.name, player.id));
+    receiverSelect.add(new Option(player.name, player.id));
+  });
+  payerSelect.value = state.players.some((player) => player.id === selectedPayer) ? selectedPayer : BANK_ID;
+  receiverSelect.value = state.players.some((player) => player.id === selectedReceiver) ? selectedReceiver : state.players[0].id;
+  updateTransferOptions();
+}
+
+function updateTransferOptions() {
+  [...receiverSelect.options].forEach((option) => {
+    option.disabled = option.value !== BANK_ID && option.value === payerSelect.value;
+  });
+  if (receiverSelect.value === payerSelect.value && payerSelect.value !== BANK_ID) receiverSelect.value = BANK_ID;
+}
+
+function renderBankHistory() {
+  const list = document.querySelector("#history-list");
+  const empty = document.querySelector("#empty-history");
+  const undoButton = document.querySelector("#undo-button");
+  list.replaceChildren();
+  [...state.history].reverse().slice(0, 20).forEach((transaction) => {
+    const item = document.createElement("li");
+    item.className = "history-item";
+    const symbol = document.createElement("span");
+    symbol.className = `history-symbol${transaction.to === BANK_ID ? " to-bank" : ""}`;
+    symbol.textContent = transaction.from === BANK_ID ? "↗" : transaction.to === BANK_ID ? "↘" : "↔";
+    symbol.setAttribute("aria-hidden", "true");
+    const copy = document.createElement("div");
+    copy.className = "history-copy";
+    const title = document.createElement("p");
+    title.className = "history-title";
+    title.textContent = `${playerName(transaction.from)} → ${playerName(transaction.to)}`;
+    const description = document.createElement("p");
+    description.className = "history-description";
+    description.textContent = transaction.description || transaction.time;
+    copy.append(title, description);
+    const amount = document.createElement("span");
+    amount.className = `history-amount${transaction.to === BANK_ID ? " negative" : ""}`;
+    amount.textContent = `${transaction.to === BANK_ID ? "−" : "+"}${formatMoney(transaction.amount)}`;
+    item.append(symbol, copy, amount);
+    list.append(item);
+  });
+  empty.hidden = state.history.length > 0;
+  undoButton.disabled = state.history.length === 0;
+}
+
+function renderBoard() {
+  const empty = document.querySelector("#board-empty");
+  const content = document.querySelector("#board-content");
+  empty.hidden = Boolean(state);
+  content.hidden = !state;
+  if (!state) return;
+
+  const activePlayer = state.players[state.activePlayer];
+  document.querySelector("#active-player-name").textContent = activePlayer.name;
+  document.querySelector("#board-turn-label").textContent = `TOUR ${state.boardLog.length + state.history.length + 1}`;
+  renderBoardTiles();
+  renderBoardPlayers();
+}
+
+function renderBoardTiles() {
+  const grid = document.querySelector("#board-grid");
+  grid.replaceChildren();
+  const specialTiles = new Set([0, 10, 20, 30]);
+  BOARD_TILES.forEach((name, index) => {
+    const tile = document.createElement("div");
+    tile.className = `board-tile${specialTiles.has(index) ? " board-tile-special" : ""}${index === 0 ? " board-tile-start" : ""}`;
+    const number = document.createElement("span");
+    number.className = "tile-number";
+    number.textContent = String(index + 1).padStart(2, "0");
+    const label = document.createElement("span");
+    label.className = "tile-name";
+    label.textContent = name;
+    tile.append(number, label);
+
+    const owners = state.owners || {};
+    const property = PROPERTIES.find((item) => item.tile === index);
+    if (property && owners[property.id]) {
+      const owner = document.createElement("span");
+      owner.className = "tile-owner";
+      owner.textContent = playerName(owners[property.id]);
+      tile.append(owner);
+    }
+    state.players.forEach((player) => {
+      if ((state.positions[player.id] || 0) === index) {
+        const pawn = document.createElement("span");
+        pawn.className = "tile-pawn";
+        pawn.textContent = player.name.charAt(0).toLocaleUpperCase("fr-FR");
+        pawn.title = player.name;
+        tile.append(pawn);
+      }
+    });
+    grid.append(tile);
+  });
+}
+
+function renderBoardPlayers() {
+  const list = document.querySelector("#board-players");
+  list.replaceChildren();
+  state.players.forEach((player, index) => {
+    const row = document.createElement("div");
+    row.className = `board-player-row${index === state.activePlayer ? " is-active" : ""}`;
+    const pawn = document.createElement("span");
+    pawn.className = "mini-pawn";
+    pawn.textContent = player.name.charAt(0).toLocaleUpperCase("fr-FR");
+    const name = document.createElement("span");
+    name.className = "board-player-name";
+    name.textContent = player.name;
+    const position = document.createElement("span");
+    position.className = "board-player-position";
+    position.textContent = BOARD_TILES[state.positions[player.id] || 0];
+    row.append(pawn, name, position);
+    list.append(row);
+  });
+}
+
+function rollDice() {
+  if (!state) return;
+  const player = state.players[state.activePlayer];
+  const first = Math.floor(Math.random() * 6) + 1;
+  const second = Math.floor(Math.random() * 6) + 1;
+  const total = first + second;
+  let position = state.positions[player.id] || 0;
+  const oldPosition = position;
+  let sentToJail = false;
+  let message = `${player.name} avance de ${total} cases.`;
+
+  if (first === second) {
+    state.doubles[player.id] = (state.doubles[player.id] || 0) + 1;
+    if (state.doubles[player.id] >= 3) {
+      position = 10;
+      state.doubles[player.id] = 0;
+      sentToJail = true;
+      message = `Trois doubles de suite : ${player.name} va en prison.`;
+    } else {
+      message += " Double ! Rejouez.";
+    }
+  } else {
+    state.doubles[player.id] = 0;
+  }
+
+  if (sentToJail) {
+    state.positions[player.id] = position;
+  } else {
+    position = (position + total) % BOARD_TILES.length;
+    if (position < oldPosition) {
+      recordTransaction(BANK_ID, player.id, 200, "Passage par la case Départ");
+      message += " Passage par la case Départ : +200 M.";
+    }
+    if (position === 30) {
+      position = 10;
+      sentToJail = true;
+      message += " Allez en prison.";
+    }
+    state.positions[player.id] = position;
+  }
+
+  if (sentToJail || first !== second) state.activePlayer = (state.activePlayer + 1) % state.players.length;
+  addActivity(`${player.name} lance ${first} et ${second} · ${message}`);
+  document.querySelector("#die-one").textContent = String(first);
+  document.querySelector("#die-two").textContent = String(second);
+  document.querySelector("#dice-result").textContent = message;
+  saveGame();
+  renderAll();
+}
+
+function activePlayer() {
+  return state ? state.players[state.activePlayer] : null;
+}
+
+function isStreet(property) {
+  return !property.type || property.type === "street";
+}
+
+function propertyGroupOwned(property) {
+  if (!state) return false;
+  const ownerId = state.owners[property.id];
+  if (!ownerId) return false;
+  return PROPERTIES.filter((item) => item.group === property.group).every((item) => state.owners[item.id] === ownerId);
+}
+
+function propertyBuildingCount() {
+  return Object.values(state.buildings || {}).reduce((total, item) => ({
+    houses: total.houses + (item.houses || 0),
+    hotels: total.hotels + (item.hotel ? 1 : 0),
+  }), { houses: 0, hotels: 0 });
+}
+
+function renderProperties() {
+  const empty = document.querySelector("#properties-empty");
+  if (!state) {
+    document.querySelector("#owned-property-count").textContent = "0";
+    document.querySelector("#property-value-total").textContent = "0 M";
+    document.querySelector("#properties-list").replaceChildren();
+    empty.hidden = false;
+    return;
+  }
+
+  empty.hidden = true;
+  const list = document.querySelector("#properties-list");
+  list.replaceChildren();
+  const owners = state.owners || {};
+  const buildings = state.buildings || {};
+  let ownedCount = 0;
+  let ownedValue = 0;
+
+  PROPERTIES.forEach((property) => {
+    const ownerId = owners[property.id];
+    const owner = playerById(ownerId);
+    const building = buildings[property.id] || { houses: 0, hotel: false };
+    if (owner) {
+      ownedCount += 1;
+      ownedValue += property.price;
+    }
+
+    const card = document.createElement("article");
+    card.className = "property-card panel";
+    const strip = document.createElement("div");
+    strip.className = `property-color ${property.color}`;
+    const body = document.createElement("div");
+    body.className = "property-card-body";
+    const group = document.createElement("span");
+    group.className = "property-group";
+    group.textContent = property.group;
+    const name = document.createElement("h3");
+    name.textContent = property.name;
+    const status = document.createElement("p");
+    status.className = `property-status${owner ? " owned" : ""}`;
+    status.textContent = owner ? `Appartient à ${owner.name}` : "Disponible à l'achat";
+    const details = document.createElement("div");
+    details.className = "property-details";
+    const price = document.createElement("span");
+    price.innerHTML = `<span>Prix</span><strong>${formatMoney(property.price)}</strong>`;
+    const buildingLabel = document.createElement("span");
+    buildingLabel.innerHTML = `<span>Constructions</span><strong>${!isStreet(property) ? "Sans construction" : building.hotel ? "1 hôtel" : `${building.houses} maison${building.houses > 1 ? "s" : ""}`}</strong>`;
+    details.append(price, buildingLabel);
+    const action = document.createElement("button");
+    action.className = owner ? "quiet-button property-action" : "primary-button property-action";
+    action.type = "button";
+    action.dataset.propertyId = property.id;
+    if (!owner) {
+      action.dataset.propertyAction = "buy";
+      action.innerHTML = `Acheter <span>${formatMoney(property.price)}</span>`;
+    } else if (owner.id === activePlayer().id && isStreet(property) && propertyGroupOwned(property) && !building.hotel) {
+      const group = PROPERTIES.filter((item) => item.group === property.group);
+      const levels = group.map((item) => {
+        const current = buildings[item.id] || { houses: 0, hotel: false };
+        return current.hotel ? 5 : current.houses;
+      });
+      const minimumLevel = Math.min(...levels);
+      const hotelReady = building.houses === 4 && levels.every((level) => level >= 4);
+      if (hotelReady) {
+        action.dataset.propertyAction = "build";
+        action.textContent = `Construire un hôtel · ${formatMoney(property.houseCost)}`;
+      } else if (building.houses < 4 && building.houses === minimumLevel) {
+        action.dataset.propertyAction = "build";
+        action.textContent = `Ajouter une maison · ${formatMoney(property.houseCost)}`;
+      } else {
+        action.textContent = building.houses === 4 ? "Équilibrez le groupe" : "Construisez sur les autres rues";
+        action.disabled = true;
+      }
+    } else if (owner.id === activePlayer().id && isStreet(property) && !propertyGroupOwned(property)) {
+      action.textContent = "Complétez le groupe";
+      action.disabled = true;
+    } else {
+      action.textContent = owner.id === activePlayer().id ? "Votre propriété" : `Joueur : ${owner.name}`;
+      action.disabled = true;
+    }
+    body.append(group, name, status, details, action);
+    card.append(strip, body);
+    list.append(card);
+  });
+
+  document.querySelector("#owned-property-count").textContent = String(ownedCount);
+  document.querySelector("#property-value-total").textContent = formatMoney(ownedValue);
+}
+
+function purchaseProperty(propertyId) {
+  if (!state) {
+    showStatus("Créez une partie dans MONOPOLY Banque avant d'acheter.");
+    navigateTo("bank");
+    return;
+  }
+  const property = PROPERTIES.find((item) => item.id === propertyId);
+  if (!property || state.owners[propertyId]) return;
+  const player = activePlayer();
+  if (player.balance < property.price) {
+    showStatus(`${player.name} n'a pas assez de fonds de jeu pour cet achat.`);
+    return;
+  }
+  recordTransaction(player.id, BANK_ID, property.price, `Achat · ${property.name}`, {
+    action: "property-purchase",
+    propertyId,
+  });
+  state.owners[propertyId] = player.id;
+  saveGame();
+  clearStatus();
+  renderAll();
+}
+
+function buildProperty(propertyId) {
+  if (!state) return;
+  const property = PROPERTIES.find((item) => item.id === propertyId);
+  if (!property || !isStreet(property) || state.owners[propertyId] !== activePlayer().id || !propertyGroupOwned(property)) return;
+  const building = state.buildings[propertyId] || { houses: 0, hotel: false };
+  const previousBuilding = state.buildings[propertyId] ? { ...state.buildings[propertyId] } : { houses: 0, hotel: false };
+  if (building.hotel) return;
+  const player = activePlayer();
+  if (player.balance < property.houseCost) {
+    showStatus(`${player.name} n'a pas assez de fonds de jeu pour construire.`);
+    return;
+  }
+
+  const group = PROPERTIES.filter((item) => item.group === property.group);
+  const levels = group.map((item) => {
+    const current = state.buildings[item.id] || { houses: 0, hotel: false };
+    return current.hotel ? 5 : current.houses;
+  });
+  const minimumLevel = Math.min(...levels);
+  const hotelReady = building.houses === 4 && levels.every((level) => level >= 4);
+
+  if (building.houses < 4) {
+    if (building.houses !== minimumLevel) {
+      showStatus("Respectez la règle de construction équilibrée du groupe.");
+      return;
+    }
+    if (propertyBuildingCount().houses >= 32) {
+      showStatus("La banque n'a plus de maisons disponibles dans cette partie.");
+      return;
+    }
+    building.houses += 1;
+  } else {
+    if (!hotelReady) {
+      showStatus("Construisez quatre maisons sur chaque rue du groupe avant l'hôtel.");
+      return;
+    }
+    if (propertyBuildingCount().hotels >= 12) {
+      showStatus("Aucun hôtel n'est disponible dans cette partie.");
+      return;
+    }
+    building.hotel = true;
+    building.houses = 0;
+  }
+  state.buildings[propertyId] = building;
+  recordTransaction(player.id, BANK_ID, property.houseCost, `Construction · ${property.name}`, {
+    action: "property-build",
+    propertyId,
+    previousBuilding,
+  });
+  saveGame();
+  clearStatus();
+  renderAll();
+}
+
+function renderTravel() {
+  const list = document.querySelector("#travel-list");
+  list.replaceChildren();
+  TRAVEL_OFFERS.forEach((offer) => {
+    const card = document.createElement("article");
+    card.className = "travel-card panel";
+    const image = document.createElement("div");
+    image.className = `travel-art ${offer.tone}`;
+    const tag = document.createElement("span");
+    tag.className = "travel-tag";
+    tag.textContent = offer.tag;
+    image.append(tag);
+    const body = document.createElement("div");
+    body.className = "travel-card-body";
+    const place = document.createElement("span");
+    place.className = "travel-place";
+    place.textContent = offer.place;
+    const title = document.createElement("h2");
+    title.textContent = offer.title;
+    const meta = document.createElement("p");
+    meta.textContent = `${offer.nights} nuit${offer.nights > 1 ? "s" : ""} · séjour fictif`;
+    const footer = document.createElement("div");
+    footer.className = "travel-card-footer";
+    const price = document.createElement("strong");
+    price.textContent = `${formatMoney(offer.price)} / séjour`;
+    const button = document.createElement("button");
+    button.className = "quiet-button";
+    button.type = "button";
+    button.dataset.travelId = offer.id;
+    button.textContent = "Découvrir →";
+    footer.append(price, button);
+    body.append(place, title, meta, footer);
+    card.append(image, body);
+    list.append(card);
+  });
+}
+
+function renderAuthority() {
+  const playerSelect = document.querySelector("#declaration-player");
+  const selected = playerSelect.value;
+  playerSelect.replaceChildren();
+  if (!state) {
+    playerSelect.add(new Option("Créez d'abord une partie", ""));
+    playerSelect.disabled = true;
+  } else {
+    playerSelect.disabled = false;
+    state.players.forEach((player) => playerSelect.add(new Option(player.name, player.id)));
+    if (state.players.some((player) => player.id === selected)) playerSelect.value = selected;
+  }
+
+  const list = document.querySelector("#cases-list");
+  list.replaceChildren();
+  declarationCases.forEach((item) => {
+    const card = document.createElement("article");
+    card.className = "case-row";
+    const icon = document.createElement("span");
+    icon.className = "case-icon";
+    icon.textContent = "⚖";
+    const copy = document.createElement("div");
+    copy.className = "case-copy";
+    const title = document.createElement("strong");
+    title.textContent = `${item.market} · ${item.playerName}`;
+    const details = document.createElement("p");
+    details.textContent = item.details;
+    const ref = document.createElement("span");
+    ref.textContent = `${item.reference} · ${item.date}`;
+    copy.append(title, details, ref);
+    const badge = document.createElement("span");
+    badge.className = "case-status";
+    badge.textContent = item.status;
+    card.append(icon, copy, badge);
+    list.append(card);
+  });
+  document.querySelector("#case-count").textContent = String(declarationCases.length);
+  document.querySelector("#empty-cases").hidden = declarationCases.length > 0;
+}
+
+function renderPay() {
+  const playerSelect = document.querySelector("#pay-player");
+  const selectedPlayer = playerSelect.value;
+  playerSelect.replaceChildren();
+  if (!state) {
+    playerSelect.add(new Option("Créez d'abord une partie", ""));
+    playerSelect.disabled = true;
+  } else {
+    playerSelect.disabled = false;
+    state.players.forEach((player) => playerSelect.add(new Option(`${player.name} · ${formatMoney(player.balance)}`, player.id)));
+    if (state.players.some((player) => player.id === selectedPlayer)) playerSelect.value = selectedPlayer;
+    else playerSelect.value = activePlayer().id;
+  }
+
+  const selectedItem = payItemSelect.value;
+  payItemSelect.replaceChildren();
+  payItemSelect.add(new Option("Choisir un achat fictif", ""));
+  PROPERTIES.forEach((property) => {
+    if (!state || !state.owners[property.id]) payItemSelect.add(new Option(`${property.name} · ${formatMoney(property.price)}`, `property:${property.id}`));
+  });
+  TRAVEL_OFFERS.forEach((offer) => payItemSelect.add(new Option(`${offer.title} · ${formatMoney(offer.price)}`, `travel:${offer.id}`)));
+  if ([...payItemSelect.options].some((option) => option.value === selectedItem)) payItemSelect.value = selectedItem;
+  updatePayTotal();
+}
+
+function payItemDetails(value) {
+  const [type, id] = value.split(":");
+  if (type === "property") {
+    const property = PROPERTIES.find((item) => item.id === id);
+    return property ? { type, id, label: property.name, price: property.price } : null;
+  }
+  if (type === "travel") {
+    const offer = TRAVEL_OFFERS.find((item) => item.id === id);
+    return offer ? { type, id, label: offer.title, price: offer.price } : null;
+  }
+  return null;
+}
+
+function updatePayTotal() {
+  const item = payItemDetails(payItemSelect.value);
+  document.querySelector("#pay-total").textContent = item ? formatMoney(item.price) : "0 M";
+}
+
+function renderAdmin() {
+  document.querySelector("#admin-player-count").textContent = state ? String(state.players.length) : "0";
+  document.querySelector("#admin-transaction-count").textContent = state ? String(state.history.length) : "0";
+}
+
+document.addEventListener("click", (event) => {
+  const target = event.target.closest("[data-view]");
+  if (target) {
+    event.preventDefault();
+    navigateTo(target.dataset.view);
+  }
+});
+
+window.addEventListener("hashchange", () => {
+  const view = window.location.hash.slice(1);
+  if (VALID_VIEWS.includes(view) && view !== currentView) navigateTo(view);
+});
+
+document.querySelector("#add-setup-player").addEventListener("click", () => makeSetupPlayer());
+
+setupForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const names = [...setupPlayers.querySelectorAll("input")].map((input) => input.value.trim()).filter(Boolean);
+  const uniqueNames = new Set(names.map((name) => name.toLocaleLowerCase("fr-FR")));
+  const startingBalance = Number(startingBalanceInput.value);
+  if (names.length < 2 || names.length > MAX_PLAYERS) {
+    showStatus(`Une partie doit réunir entre 2 et ${MAX_PLAYERS} joueurs.`);
+    return;
+  }
+  if (uniqueNames.size !== names.length) {
+    showStatus("Chaque joueur doit avoir un nom différent.");
+    return;
+  }
+  if (!Number.isSafeInteger(startingBalance) || startingBalance < 0 || startingBalance > MAX_AMOUNT) {
+    showStatus("Choisissez un capital de départ valide.");
+    return;
+  }
+
+  state = {
+    players: names.map((name) => ({ id: crypto.randomUUID(), name, balance: startingBalance })),
+    history: [],
+    positions: {},
+    activePlayer: 0,
+    doubles: {},
+    owners: {},
+    buildings: {},
+    boardLog: [],
+  };
+  state.players.forEach((player) => { state.positions[player.id] = 0; });
+  saveGame();
+  clearStatus();
+  navigateTo("board");
+});
+
+payerSelect.addEventListener("change", updateTransferOptions);
+receiverSelect.addEventListener("change", updateTransferOptions);
+
+transactionForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const from = payerSelect.value;
+  const to = receiverSelect.value;
+  const amount = Number(document.querySelector("#transaction-amount").value);
+  const description = document.querySelector("#transaction-description").value.trim();
+  if (from === to) {
+    showStatus("Choisissez deux comptes différents.");
+    return;
+  }
+  if (!Number.isSafeInteger(amount) || amount <= 0 || amount > MAX_AMOUNT) {
+    showStatus("Saisissez un montant fictif positif valide.");
+    return;
+  }
+  recordTransaction(from, to, amount, description);
+  transactionForm.reset();
+  clearStatus();
+  renderAll();
+});
+
+document.querySelector("#undo-button").addEventListener("click", () => {
+  const transaction = state && state.history.pop();
+  if (!transaction) return;
+  state.players.forEach((player) => {
+    if (transaction.changes[player.id]) player.balance -= transaction.changes[player.id];
+  });
+  if (transaction.metadata && transaction.metadata.action === "property-purchase") {
+    delete state.owners[transaction.metadata.propertyId];
+  } else if (transaction.metadata && transaction.metadata.action === "property-build") {
+    state.buildings[transaction.metadata.propertyId] = transaction.metadata.previousBuilding;
+  }
+  saveGame();
+  renderAll();
+});
+
+document.querySelector("#new-game-button").addEventListener("click", () => {
+  if (!window.confirm("Terminer cette partie et effacer ses données locales ?")) return;
+  state = null;
+  saveGame();
+  transactionForm.reset();
+  renderAll();
+});
+
+document.querySelector("#roll-dice-button").addEventListener("click", rollDice);
+
+propertiesList.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-property-action]");
+  if (!button) return;
+  if (button.dataset.propertyAction === "buy") purchaseProperty(button.dataset.propertyId);
+  else if (button.dataset.propertyAction === "build") buildProperty(button.dataset.propertyId);
+});
+
+document.querySelector("#travel-list").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-travel-id]");
+  if (!button) return;
+  const offer = TRAVEL_OFFERS.find((item) => item.id === button.dataset.travelId);
+  if (!offer) return;
+  navigateTo("pay");
+  payItemSelect.value = `travel:${offer.id}`;
+  updatePayTotal();
+});
+
+payItemSelect.addEventListener("change", updatePayTotal);
+
+document.querySelector("#pay-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!state) {
+    showStatus("Créez une partie dans MONOPOLY Banque avant de payer.");
+    return;
+  }
+  const playerId = document.querySelector("#pay-player").value;
+  const item = payItemDetails(payItemSelect.value);
+  const player = playerById(playerId);
+  if (!player || !item) {
+    showStatus("Choisissez un compte joueur et un achat fictif.");
+    return;
+  }
+  if (player.balance < item.price) {
+    showStatus(`${player.name} n'a pas assez de fonds de jeu pour cet achat.`);
+    return;
+  }
+  if (item.type === "property" && state.owners[item.id]) {
+    showStatus("Cette propriété n'est plus disponible.");
+    return;
+  }
+  recordTransaction(player.id, BANK_ID, item.price, `MONOPOLY Pay · ${item.label}`);
+  if (item.type === "property") {
+    state.owners[item.id] = player.id;
+    state.history[state.history.length - 1].metadata = { action: "property-purchase", propertyId: item.id };
+  }
+  saveGame();
+  clearStatus();
+  renderAll();
+  showStatus(`Paiement fictif confirmé pour ${item.label}. Aucun argent réel n'a été transféré.`);
+});
+
+document.querySelector("#declaration-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!state) {
+    showStatus("Créez une partie dans MONOPOLY Banque avant de déposer un dossier.");
+    return;
+  }
+  const market = document.querySelector("#declaration-market").value;
+  const player = playerById(document.querySelector("#declaration-player").value);
+  const details = document.querySelector("#declaration-details").value.trim();
+  if (!market || !player || !details) {
+    showStatus("Complétez les champs du dossier.");
+    return;
+  }
+  const year = new Date().getFullYear();
+  const sequence = String(declarationCases.length + 1).padStart(4, "0");
+  declarationCases.unshift({
+    reference: `DM-${year}-${sequence}`,
+    market,
+    playerName: player.name,
+    details,
+    status: "En cours d'examen",
+    date: new Date().toLocaleDateString("fr-FR"),
+  });
+  saveCases();
+  document.querySelector("#declaration-form").reset();
+  clearStatus();
+  renderAuthority();
+});
+
+makeSetupPlayer("Joueur 1", false);
+makeSetupPlayer("Joueur 2", false);
+const requestedView = window.location.hash.slice(1);
+currentView = VALID_VIEWS.includes(requestedView) ? requestedView : "hub";
+document.querySelectorAll(".view").forEach((element) => {
+  element.hidden = element.dataset.view !== currentView;
+});
+document.querySelectorAll(".app-nav [data-view]").forEach((button) => {
+  button.classList.toggle("active", button.dataset.view === currentView);
+  if (button.dataset.view === currentView) button.setAttribute("aria-current", "page");
+});
+if (!window.location.hash) window.location.hash = currentView;
+renderAll();
