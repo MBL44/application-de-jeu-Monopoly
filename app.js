@@ -255,6 +255,9 @@ function addActivity(text) {
 function recordTransaction(from, to, amount, description, metadata = {}) {
   if (!state || from === to || !Number.isSafeInteger(amount) || amount <= 0 || amount > MAX_AMOUNT) return false;
 
+  const payer = from !== BANK_ID ? playerById(from) : null;
+  if (payer && payer.balance < amount) return false;
+
   const changes = {};
   if (from !== BANK_ID) changes[from] = -amount;
   if (to !== BANK_ID) changes[to] = amount;
@@ -914,7 +917,22 @@ transactionForm.addEventListener("submit", (event) => {
     showStatus("Saisissez un montant fictif positif valide.");
     return;
   }
-  recordTransaction(from, to, amount, description);
+  if (from !== BANK_ID) {
+    const payer = playerById(from);
+    if (!payer) {
+      showStatus("Le compte source est introuvable.");
+      return;
+    }
+    if (payer.balance < amount) {
+      showStatus(`${payer.name} n'a pas assez de fonds pour cette opération.`);
+      return;
+    }
+  }
+  const didRecord = recordTransaction(from, to, amount, description);
+  if (!didRecord) {
+    showStatus("L'opération n'a pas pu être enregistrée.");
+    return;
+  }
   transactionForm.reset();
   clearStatus();
   renderAll();
