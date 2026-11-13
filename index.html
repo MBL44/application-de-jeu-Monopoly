@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ee">
+    <meta name="description" content="Le Hub des applications de votre partie de Monopoly.">
+    <title>MONOPOLY — Hub des applications</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#hub" data-view="hub" aria-label="Hub MONOPOLY, accueil">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <span class="brand-name">MONOPOLY <span>HUB</span></span>
+        </a>
+        <nav class="app-nav" aria-label="Applications">
+          <button type="button" data-view="hub">Hub</button>
+          <button type="button" data-view="board">Plateau</button>
+          <button type="button" data-view="bank">Banque</button>
+          <button type="button" data-view="properties">Propriétés</button>
+          <button type="button" data-view="travel">Voyages</button>
+          <button type="button" data-view="authority">Autorité</button>
+          <button type="button" data-view="pay">MONOPOLY Pay</button>
+          <button type="button" data-view="admin">Admin</button>
+        </nav>
+        <div class="demo-pill"><span class="status-dot" aria-hidden="true"></span> Démonstration</div>
+      </header>
+
+      <main>
+        <section id="view-hub" class="view hub-view" data-view="hub">
+          <div class="hub-hero">
+            <div class="hero-copy">
+              <p class="eyebrow">VOTRE PARTIE, VOTRE EMPIRE</p>
+              <h1>Tout le jeu.<br><span>Un seul Hub.</span></h1>
+              <p>Retrouvez vos comptes, vos propriétés et vos services de jeu au même endroit.</p>
+              <div class="hero-actions">
+                <button class="primary-button" type="button" data-view="board">Reprendre la partie <span aria-hidden="true">→</span></button>
+                <span class="game-id"><span class="status-dot" aria-hidden="true"></span><span id="hub-game-status">Aucune partie active</span></span>
+              </div>
+            </div>
+            <div class="hero-summary">
+              <div class="summary-top"><span class="eyebrow">VOTRE TABLE</span><span class="summary-icon" aria-hidden="true">♟</span></div>
+              <p id="hub-player-count" class="summary-number">—</p>
+              <p class="summary-label">joueurs dans la partie</p>
+              <div class="summary-divider"></div>
+              <div class="summary-bottom"><span>Dernière activité</span><strong id="hub-last-activity">—</strong></div>
+            </div>
+          </div>
+
+          <div class="demo-banner"><span class="banner-icon" aria-hidden="true">i</span><span><strong>100 % JEU, 0 % ARGENT RÉEL.</strong> Tous les comptes, paiements et services de cette démonstration sont fictifs.</span></div>
+
+          <div class="section-title-row">
+            <div><p class="eyebrow">VOTRE ÉCOSYSTÈME</p><h2>Choisissez une application</h2></div>
+            <span class="section-note">Tout est relié à votre partie</span>
+          </div>
+          <div class="app-grid">
+            <button class="app-card app-card-featured" type="button" data-view="board">
+              <span class="app-icon icon-board" aria-hidden="true">♟</span><span class="app-card-label">JEU DE PLATEAU</span>
+              <strong>MONOPOLY</strong><span>Le plateau, vos déplacements et la partie en cours.</span><span class="card-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="app-card" type="button" data-view="bank">
+              <span class="app-icon icon-bank" aria-hidden="true">M</span><span class="app-card-label">COMPTES & OPÉRATIONS</span>
+              <strong>Banque</strong><span>Soldes, virements et historique des opérations.</span><span class="card-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="app-card" type="button" data-view="properties">
+              <span class="app-icon icon-properties" aria-hidden="true">⌂</span><span class="app-card-label">PATRIMOINE IMMOBILIER</span>
+              <strong>Propriétés</strong><span>Vos titres, constructions et revenus locatifs.</span><span class="card-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="app-card" type="button" data-view="travel">
+              <span class="app-icon icon-travel" aria-hidden="true">✦</span><span class="app-card-label">SÉJOURS & ESCALES</span>
+              <strong>Voyages</strong><span>Découvrez des séjours et réservez avec vos fonds de jeu.</span><span class="card-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="app-card" type="button" data-view="authority">
+              <span class="app-icon icon-authority" aria-hidden="true">⚖</span><span class="app-card-label">RÉGULATION DU JEU</span>
+              <strong>Déclaration de monopole</strong><span>Signalez une situation et suivez votre dossier.</span><span class="card-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="app-card" type="button" data-view="pay">
+              <span class="app-icon icon-pay" aria-hidden="true">↗</span><span class="app-card-label">ACHATS DU JEU</span>
+              <strong>MONOPOLY Pay</strong><span>Réglez un achat de propriété dans un parcours simulé.</span><span class="card-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="app-card" type="button" data-view="admin">
+              <span class="app-icon icon-admin" aria-hidden="true">▦</span><span class="app-card-label">VUE DE DÉMONSTRATION</span>
+              <strong>Administration</strong><span>Consultez les indicateurs fictifs de l'écosystème.</span><span class="card-arrow" aria-hidden="true">↗</span>
+            </button>
+          </div>
+
+          <section class="hub-activity panel">
+            <div class="panel-heading"><div><p class="eyebrow">VIE DE LA PARTIE</p><h2>Activité récente</h2></div><span class="activity-live"><span class="status-dot" aria-hidden="true"></span> Locale</span></div>
+            <ol id="hub-activity-list" class="activity-list"></ol>
+          </section>
+        </section>
+
+        <section id="view-board" class="view module-view" data-view="board" hidden>
+          <div class="module-heading"><div><p class="eyebrow">JEU DE PLATEAU</p><h1>La partie <span>en mouvement.</span></h1><p>Suivez les déplacements de votre table et gardez un œil sur le prochain tour.</p></div><span class="module-stamp">MONOPOLY · PLATEAU</span></div>
+          <div id="board-empty" class="empty-state panel" hidden><span class="empty-icon" aria-hidden="true">♟</span><h2>Votre plateau vous attend.</h2><p>Créez une partie dans MONOPOLY Banque pour commencer à jouer.</p><button class="primary-button" type="button" data-view="bank">Créer une partie <span aria-hidden="true">→</span></button></div>
+          <div id="board-content" class="board-layout" hidden>
+            <section class="board-panel panel">
+              <div class="panel-heading"><div><p class="eyebrow">PLATEAU CLASSIQUE</p><h2>Les 40 cases</h2></div><span id="board-turn-label" class="turn-badge"></span></div>
+              <div id="board-grid" class="board-grid" aria-label="Plateau de jeu"></div>
+            </section>
+            <aside class="board-side">
+              <section class="dice-panel panel">
+                <p class="eyebrow">À VOUS DE JOUER</p><h2 id="active-player-name">Joueur</h2>
+                <div class="dice-display"><span id="die-one">–</span><span id="die-two">–</span></div>
+                <p id="dice-result" class="dice-result">Lancez les dés pour avancer.</p>
+                <button id="roll-dice-button" class="primary-button" type="button">Lancer les dés <span aria-hidden="true">⚄</span></button>
+              </section>
+              <section class="panel turn-panel"><div class="panel-heading"><div><p class="eyebrow">TOUR DE JEU</p><h2>Les joueurs</h2></div></div><div id="board-players" class="board-players"></div></section>
+            </aside>
+          </div>
+        </section>
+
+        <section id="view-bank" class="view module-view" data-view="bank" hidden>
+          <div class="module-heading"><div><p class="eyebrow">COMPTES & OPÉRATIONS</p><h1>La banque <span>du jeu.</span></h1><p>Les comptes fictifs de votre partie, réunis au même endroit.</p></div><span class="module-stamp">MONOPOLY · BANQUE</span></div>
+          <div id="bank-setup-screen" class="setup-screen">
+            <div class="intro"><p class="eyebrow">LE BANQUIER, C'EST VOUS</p><h2>La partie est<br><span>entre vos mains.</span></h2><p class="intro-copy">Créez une table de 2 à 6 joueurs et choisissez le capital de départ de chacun.</p><div class="intro-detail"><span aria-hidden="true">✦</span> Sauvegarde locale sur cet appareil.</div></div>
+            <form id="setup-form" class="setup-card">
+              <div class="card-heading"><div><p class="eyebrow">NOUVELLE PARTIE</p><h2>Qui joue aujourd'hui ?</h2></div><span class="step-badge">01 <span>/ 01</span></span></div>
+              <div id="setup-players" class="setup-players"></div>
+              <button id="add-setup-player" class="text-button" type="button">＋ Ajouter un joueur</button>
+              <label class="field-label starting-balance-label" for="starting-balance">Capital de départ <span>(par joueur)</span></label>
+              <div class="money-input"><input id="starting-balance" name="startingBalance" type="number" min="0" max="999999999" step="1" value="1500" required><span aria-hidden="true">M</span></div>
+              <button class="primary-button setup-submit" type="submit">Lancer la partie <span aria-hidden="true">→</span></button>
+              <p class="fine-print">Tous les montants sont des unités de jeu fictives.</p>
+            </form>
+          </div>
+          <div id="bank-game-screen" class="bank-game-screen" hidden>
+            <div class="game-heading"><div><p class="eyebrow">VOTRE TABLE</p><h2>Les comptes sont <span>à jour.</span></h2><p class="game-subtitle">Un aperçu des soldes et des opérations de la partie.</p></div><button id="new-game-button" class="quiet-button" type="button">Nouvelle partie <span aria-hidden="true">↗</span></button></div>
+            <div class="dashboard">
+              <section class="players-panel panel"><div class="panel-heading"><div><p class="eyebrow">VOTRE TABLE</p><h2>Les joueurs <span id="player-count" class="count-badge"></span></h2></div><span class="heading-decoration" aria-hidden="true">♟</span></div><div id="players-list" class="players-list"></div><div class="bank-note"><span class="bank-note-icon" aria-hidden="true">M</span><span>Les fonds sont fictifs, sans valeur réelle.</span></div></section>
+              <div class="right-column">
+                <section class="transaction-panel panel"><div class="panel-heading transaction-heading"><div><p class="eyebrow">MOUVEMENT DE FONDS</p><h2>Nouvelle transaction</h2></div><span class="transaction-icon" aria-hidden="true">↗</span></div>
+                  <form id="transaction-form"><div class="transfer-fields"><label class="select-field"><span class="field-label">De</span><select id="payer-select" name="payer" required></select></label><span class="transfer-arrow" aria-hidden="true">→</span><label class="select-field"><span class="field-label">Vers</span><select id="receiver-select" name="receiver" required></select></label></div>
+                    <label class="field-label amount-label" for="transaction-amount">Montant fictif</label><div class="money-input transaction-money-input"><input id="transaction-amount" name="amount" type="number" min="1" max="999999999" step="1" placeholder="0" required><span aria-hidden="true">M</span></div>
+                    <label class="field-label description-label" for="transaction-description">Motif <span>(facultatif)</span></label><input id="transaction-description" class="description-input" name="description" type="text" maxlength="60" placeholder="Loyer, achat, taxe…">
+                    <button class="primary-button transaction-submit" type="submit">Valider l'opération <span aria-hidden="true">→</span></button>
+                  </form>
+                </section>
+                <section class="history-panel panel"><div class="panel-heading history-heading"><div><p class="eyebrow">GARDEZ LE FIL</p><h2>Historique <span id="history-count" class="count-badge">0</span></h2></div><button id="undo-button" class="undo-button" type="button" disabled>↶ Annuler</button></div><ol id="history-list" class="history-list"></ol><p id="empty-history" class="empty-history">Les opérations de la partie apparaîtront ici.</p></section>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-properties" class="view module-view" data-view="properties" hidden>
+          <div class="module-heading"><div><p class="eyebrow">PATRIMOINE IMMOBILIER</p><h1>Construisez <span>votre empire.</span></h1><p>Consultez les titres disponibles et gérez les propriétés de la partie.</p></div><span class="module-stamp">MONOPOLY · PROPRIÉTÉS</span></div>
+          <div class="demo-banner"><span class="banner-icon" aria-hidden="true">i</span><span>Les achats et constructions sont simulés avec les fonds de la partie. <strong>Aucune transaction réelle.</strong></span></div>
+          <div class="property-summary panel"><div><p class="eyebrow">VOTRE PORTEFEUILLE</p><h2 id="property-summary-title">Les propriétés du plateau</h2></div><div class="property-summary-metrics"><span><strong id="owned-property-count">0</strong> titres possédés</span><span><strong id="property-value-total">0 M</strong> valeur d'achat</span></div></div>
+          <p id="properties-empty" class="empty-history" hidden>Créez une partie dans MONOPOLY Banque pour acheter et construire sur les propriétés.</p>
+          <div id="properties-list" class="property-grid"></div>
+        </section>
+
+        <section id="view-travel" class="view module-view" data-view="travel" hidden>
+          <div class="module-heading"><div><p class="eyebrow">SÉJOURS & ESCALES</p><h1>La prochaine étape <span>vous attend.</span></h1><p>Des escapades fictives pour donner vie aux cases du plateau.</p></div><span class="module-stamp">MONOPOLY · VOYAGES</span></div>
+          <div class="demo-banner"><span class="banner-icon" aria-hidden="true">i</span><span>Catalogue de démonstration : les réservations ne sont pas réelles et n'impliquent aucun paiement réel.</span></div>
+          <div class="travel-toolbar"><span class="section-note">Séjours imaginaires · prix en unités de jeu</span><span class="travel-filter">⌖ France & alentours</span></div>
+          <div id="travel-list" class="travel-grid"></div>
+        </section>
+
+        <section id="view-authority" class="view module-view" data-view="authority" hidden>
+          <div class="module-heading"><div><p class="eyebrow">RÉGULATION DU JEU</p><h1>Une partie <span>équitable.</span></h1><p>Déposez un signalement fictif et suivez son traitement dans le jeu.</p></div><span class="module-stamp">MONOPOLY · AUTORITÉ</span></div>
+          <div class="demo-banner"><span class="banner-icon" aria-hidden="true">i</span><span>Cette autorité n'a aucune fonction administrative réelle. Les dossiers restent sur cet appareil.</span></div>
+          <div class="authority-layout">
+            <section class="panel declaration-panel"><div class="panel-heading"><div><p class="eyebrow">NOUVEAU DOSSIER</p><h2>Déclarer une situation</h2></div><span class="transaction-icon" aria-hidden="true">⚖</span></div>
+              <form id="declaration-form" class="declaration-form">
+                <label class="field-label" for="declaration-market">Marché concerné</label><select id="declaration-market" class="form-select" required><option value="">Choisir un groupe</option><option>Groupe marron</option><option>Groupe bleu clair</option><option>Groupe rose</option><option>Groupe orange</option><option>Groupe rouge</option><option>Groupe jaune</option><option>Groupe vert</option><option>Groupe bleu foncé</option><option>Gares</option><option>Compagnies</option></select>
+                <label class="field-label" for="declaration-player">Joueur concerné</label><select id="declaration-player" class="form-select" required></select>
+                <label class="field-label" for="declaration-details">Description des faits</label><textarea id="declaration-details" class="form-textarea" maxlength="500" rows="4" placeholder="Décrivez brièvement la situation dans le cadre de la partie…" required></textarea>
+                <button class="primary-button" type="submit">Enregistrer le dossier <span aria-hidden="true">→</span></button>
+              </form>
+            </section>
+            <section class="panel cases-panel"><div class="panel-heading"><div><p class="eyebrow">SUIVI DE LA PARTIE</p><h2>Mes déclarations <span id="case-count" class="count-badge">0</span></h2></div></div><div id="cases-list" class="cases-list"></div><p id="empty-cases" class="empty-history">Vos dossiers apparaîtront ici.</p></section>
+          </div>
+        </section>
+
+        <section id="view-pay" class="view module-view" data-view="pay" hidden>
+          <div class="module-heading"><div><p class="eyebrow">ACHATS DU JEU</p><h1>Un paiement <span>en un geste.</span></h1><p>Réglez un achat simulé avec le compte courant de votre partie.</p></div><span class="module-stamp">MONOPOLY · PAY</span></div>
+          <div class="pay-layout">
+            <section class="panel pay-form-panel"><div class="panel-heading"><div><p class="eyebrow">PAIEMENT SIMULÉ</p><h2>Récapitulatif</h2></div><span class="transaction-icon" aria-hidden="true">↗</span></div>
+              <form id="pay-form" class="pay-form">
+                <label class="field-label" for="pay-player">Compte joueur</label><select id="pay-player" class="form-select" required></select>
+                <label class="field-label" for="pay-item">Achat</label><select id="pay-item" class="form-select" required></select>
+                <div class="pay-total"><span>Total à régler</span><strong id="pay-total">0 M</strong></div>
+                <button class="primary-button" type="submit">Confirmer le paiement fictif <span aria-hidden="true">→</span></button>
+              </form>
+              <p class="pay-security-note"><span aria-hidden="true">✓</span> Aucun numéro de carte ou renseignement bancaire n'est demandé.</p>
+            </section>
+            <aside class="pay-receipt panel"><p class="eyebrow">ESPACE DE DÉMONSTRATION</p><div class="receipt-mark" aria-hidden="true">M</div><h2>100 % jeu.<br><span>0 % argent réel.</span></h2><p>Cette interface n'est reliée à aucun moyen de paiement. La confirmation met uniquement à jour le solde fictif de la partie enregistrée sur cet appareil.</p><div class="receipt-stamp">SIMULATION UNIQUEMENT</div></aside>
+          </div>
+        </section>
+
+        <section id="view-admin" class="view module-view" data-view="admin" hidden>
+          <div class="module-heading"><div><p class="eyebrow">VUE DE DÉMONSTRATION</p><h1>État de <span>l'écosystème.</span></h1><p>Un aperçu statique des indicateurs du Hub, sans service connecté.</p></div><span class="module-stamp">MONOPOLY · ADMIN</span></div>
+          <div class="admin-banner"><span class="status-dot" aria-hidden="true"></span><div><strong>Environnement local de démonstration</strong><span>Aucun serveur, compte utilisateur ou service distant n'est connecté.</span></div><span class="admin-mode">HORS LIGNE</span></div>
+          <div class="admin-metrics">
+            <article class="metric-card panel"><span class="metric-icon">♟</span><span class="metric-label">Joueurs sur cet appareil</span><strong id="admin-player-count">0</strong><span class="metric-foot">Partie locale</span></article>
+            <article class="metric-card panel"><span class="metric-icon">▦</span><span class="metric-label">Applications du prototype</span><strong>7</strong><span class="metric-foot">Hub et modules</span></article>
+            <article class="metric-card panel"><span class="metric-icon">↗</span><span class="metric-label">Opérations fictives</span><strong id="admin-transaction-count">0</strong><span class="metric-foot">Aucun mouvement réel</span></article>
+            <article class="metric-card panel"><span class="metric-icon">◷</span><span class="metric-label">Services distants</span><strong>0</strong><span class="metric-foot">Prototype autonome</span></article>
+          </div>
+          <section class="panel admin-services"><div class="panel-heading"><div><p class="eyebrow">ÉTAT DES MODULES</p><h2>Applications du Hub</h2></div><span class="module-stamp">DONNÉES LOCALES</span></div><div class="service-row"><span class="service-indicator"></span><strong>Hub MONOPOLY</strong><span>Actif dans ce navigateur</span></div><div class="service-row"><span class="service-indicator"></span><strong>Banque, plateau et modules</strong><span>Prototype local disponible</span></div><div class="service-row service-row-muted"><span class="service-indicator"></span><strong>API, base de données et temps réel</strong><span>Non configurés</span></div></section>
+        </section>
+
+        <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+      </main>
+      <footer class="footer"><span>100 % JEU · 0 % ARGENT RÉEL</span><span>Prototype local MONOPOLY · Données sauvegardées sur cet appareil</span></footer>
+    </div>
+  </body>
+</html>
