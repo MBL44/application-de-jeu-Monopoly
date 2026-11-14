@@ -1,11 +1,27 @@
-# MONOPOLY Hub — prototype
+# MONOPOLY Hub et applications
 
-Prototype web local inspiré du document de game design fourni. Le Hub donne accès au plateau, à MONOPOLY Banque, aux Propriétés, aux Voyages, à MONOPOLY Pay, à l'Autorité du jeu et à une vue d'administration.
+Prototype web local en français comprenant un Hub de partie ainsi que trois applications autonomes : MONOPOLY Banque, MONOPOLY Voyages et Déclaration de monopole. Le Hub ajoute également un plateau de jeu, les propriétés, MONOPOLY Pay et une vue d'administration de démonstration.
 
-## Utilisation
+## Prérequis
 
-Ouvrez `index.html` dans un navigateur moderne. Aucun serveur, installation ou accès Internet n'est nécessaire. Créez une partie dans **Banque**; son état et les déclarations de jeu sont sauvegardés dans le stockage local du navigateur.
+Node.js 16 ou plus récent. Aucune dépendance externe ni installation (`npm install`) n'est nécessaire.
 
-Le prototype permet de lancer les dés, d'effectuer des opérations fictives, d'acheter des propriétés, de construire lorsque le groupe est complet, de parcourir des offres de séjour fictives et d'enregistrer des déclarations de jeu. Le paiement est une simulation : aucun numéro de carte n'est demandé et aucun argent réel n'est utilisé.
+## Lancer le prototype
 
-Les services distants décrits dans le document (comptes en ligne, authentification, bases de données, API, synchronisation multijoueur et déploiement) ne sont pas configurés ni inclus dans ce prototype.
+À la racine du dépôt :
+
+```sh
+npm start
+```
+
+Ouvrez `http://127.0.0.1:4173`. Pour lancer directement une application autonome, utilisez `npm run start:banque`, `npm run start:voyages` ou `npm run start:declaration`. Chaque commande sert l'application sur cette même adresse et ce même port; arrêtez le serveur en cours avant d'en démarrer une autre. Le serveur lit les fichiers du dépôt sans les modifier.
+
+Les applications utilisent le stockage local du navigateur. Les comptes de la Banque sont partagés avec Voyages, Déclaration et le Hub quand ils sont ouverts depuis la même origine. Pour repartir de zéro, effacez les données locales du site ou utilisez le bouton de nouvelle partie dans Banque.
+
+## Applications autonomes
+
+- [MONOPOLY Banque](apps/banque/README.md) — comptes, virements et historique.
+- [MONOPOLY Voyages](apps/voyages/README.md) — offres et réservations fictives.
+- [Déclaration de monopole](apps/declaration/README.md) — dépôt et suivi local des dossiers.
+
+Toutes les fonctions sont des simulations. Aucun compte distant, service administratif, fournisseur de voyages ou moyen de paiement n'est connecté; aucun argent réel n'est utilisé.

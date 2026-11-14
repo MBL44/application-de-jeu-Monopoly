@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ee">
+    <meta name="description" content="Découvrez et réservez des séjours fictifs avec les fonds de votre partie MONOPOLY.">
+    <title>MONOPOLY Voyages</title>
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="stylesheet" href="../shared/standalone.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">M</span><span class="brand-name">MONOPOLY <span>VOYAGES</span></span></a>
+        <nav class="app-nav" aria-label="Applications">
+          <a href="../../index.html#hub">Hub</a><a href="../banque/index.html">Banque</a><a href="../declaration/index.html">Déclaration</a>
+        </nav>
+        <div class="demo-pill"><span class="status-dot" aria-hidden="true"></span> Démonstration</div>
+      </header>
+      <main class="standalone-content">
+        <section class="standalone-heading"><div><p class="eyebrow">SÉJOURS & ESCALES</p><h1>La prochaine étape <span>vous attend.</span></h1><p>Choisissez une escapade et réglez-la avec les fonds fictifs de votre partie.</p></div><span class="module-stamp">MONOPOLY · VOYAGES</span></section>
+        <div class="demo-banner standalone-banner"><span class="banner-icon" aria-hidden="true">i</span><span>Catalogue et réservations fictifs : aucun séjour réel ni paiement réel.</span></div>
+        <div id="travel-list" class="travel-catalog"></div>
+        <div class="standalone-grid">
+          <section class="panel standalone-panel"><p class="eyebrow">RÉSERVER UN SÉJOUR</p><h2>Votre compte de jeu</h2>
+            <form id="booking-form" class="standalone-form">
+              <label class="field-label" for="traveler">Joueur</label><select id="traveler" required></select>
+              <label class="field-label" for="offer">Séjour</label><select id="offer" required></select>
+              <p id="booking-total" class="game-subtitle">Sélectionnez un séjour.</p>
+              <button class="primary-button" type="submit">Confirmer la réservation fictive <span aria-hidden="true">→</span></button>
+            </form>
+          </section>
+          <section class="panel standalone-panel"><p class="eyebrow">VOTRE CARNET</p><h2>Réservations</h2><ol id="bookings-list" class="standalone-list"></ol><p id="empty-bookings" class="standalone-empty">Vos réservations apparaîtront ici.</p></section>
+        </div>
+        <p id="message" class="standalone-message" role="status" aria-live="polite"></p>
+      </main>
+      <footer class="footer"><span>100 % JEU · 0 % ARGENT RÉEL</span><span>MONOPOLY Voyages · Réservations locales</span></footer>
+    </div>
+  </body>
+</html>

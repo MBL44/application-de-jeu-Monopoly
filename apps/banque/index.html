@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ee">
+    <meta name="description" content="Gérez les comptes fictifs de votre partie MONOPOLY.">
+    <title>MONOPOLY Banque</title>
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="stylesheet" href="../shared/standalone.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">M</span><span class="brand-name">MONOPOLY <span>BANQUE</span></span></a>
+        <nav class="app-nav" aria-label="Applications">
+          <a href="../../index.html#hub">Hub</a><a href="../voyages/index.html">Voyages</a><a href="../declaration/index.html">Déclaration</a>
+        </nav>
+        <div class="demo-pill"><span class="status-dot" aria-hidden="true"></span> Démonstration</div>
+      </header>
+      <main class="standalone-content">
+        <section class="standalone-heading"><div><p class="eyebrow">COMPTES & OPÉRATIONS</p><h1>La banque <span>du jeu.</span></h1><p>Créez une partie, gérez les comptes et suivez chaque opération fictive.</p></div><span class="module-stamp">MONOPOLY · BANQUE</span></section>
+        <div class="demo-banner standalone-banner"><span class="banner-icon" aria-hidden="true">i</span><span><strong>100 % JEU, 0 % ARGENT RÉEL.</strong> Les soldes et opérations restent sur cet appareil.</span></div>
+        <div id="setup-screen" class="standalone-grid">
+          <section class="panel standalone-panel"><p class="eyebrow">NOUVELLE PARTIE</p><h2>Qui joue aujourd'hui ?</h2>
+            <form id="setup-form" class="standalone-form">
+              <label class="field-label" for="player-names">Joueurs (un nom par ligne, 2 à 6)</label>
+              <textarea id="player-names" rows="5" maxlength="160" required>Joueur 1
+Joueur 2</textarea>
+              <label class="field-label" for="starting-balance">Capital de départ par joueur</label>
+              <input id="starting-balance" type="number" min="0" max="999999999" step="1" value="1500" required>
+              <button class="primary-button" type="submit">Créer la partie <span aria-hidden="true">→</span></button>
+            </form>
+          </section>
+          <section class="panel standalone-panel"><p class="eyebrow">À SAVOIR</p><h2>Votre table, vos règles.</h2><p class="game-subtitle">Les comptes sont enregistrés localement dans ce navigateur et partagés avec les autres applications MONOPOLY de ce prototype. Vous pouvez effectuer des virements entre joueurs ou avec la banque.</p></section>
+        </div>
+        <div id="game-screen" hidden>
+          <section class="panel standalone-panel">
+            <div class="panel-heading"><div><p class="eyebrow">VOTRE TABLE</p><h2>Les comptes sont à jour.</h2></div><div class="standalone-actions"><span id="player-count" class="count-badge"></span><button id="new-game" class="quiet-button" type="button">Nouvelle partie</button></div></div>
+            <ul id="players-list" class="standalone-list"></ul>
+          </section>
+          <div class="standalone-grid" style="margin-top:16px">
+            <section class="panel standalone-panel"><p class="eyebrow">MOUVEMENT DE FONDS</p><h2>Nouvelle transaction</h2>
+              <form id="transaction-form" class="standalone-form">
+                <label class="field-label" for="payer">De</label><select id="payer" required></select>
+                <label class="field-label" for="receiver">Vers</label><select id="receiver" required></select>
+                <label class="field-label" for="amount">Montant fictif</label><input id="amount" type="number" min="1" max="999999999" step="1" required>
+                <label class="field-label" for="description">Motif (facultatif)</label><input id="description" type="text" maxlength="60" placeholder="Loyer, achat, taxe…">
+                <button class="primary-button" type="submit">Valider l'opération <span aria-hidden="true">→</span></button>
+              </form>
+            </section>
+            <section class="panel standalone-panel"><div class="panel-heading"><div><p class="eyebrow">GARDEZ LE FIL</p><h2>Historique</h2></div><button id="undo" class="quiet-button" type="button" disabled>↶ Annuler</button></div><ol id="history-list" class="standalone-list"></ol><p id="empty-history" class="standalone-empty">Les opérations apparaîtront ici.</p></section>
+          </div>
+        </div>
+        <p id="message" class="standalone-message" role="status" aria-live="polite"></p>
+      </main>
+      <footer class="footer"><span>100 % JEU · 0 % ARGENT RÉEL</span><span>MONOPOLY Banque · Sauvegarde locale</span></footer>
+    </div>
+  </body>
+</html>

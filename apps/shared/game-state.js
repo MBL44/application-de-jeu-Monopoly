@@ -1,0 +1,87 @@
+export const STORAGE_KEY = "monopoly-bank-game-v1";
+export const TRAVEL_BOOKINGS_KEY = "monopoly-travel-bookings-v1";
+export const BANK_ID = "bank";
+export const MAX_AMOUNT = 999999999;
+
+export function loadGame() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (!saved) return null;
+
+  const game = JSON.parse(saved);
+  if (
+    !game ||
+    !Array.isArray(game.players) ||
+    !Array.isArray(game.history) ||
+    game.players.length < 2 ||
+    game.players.length > 6 ||
+    game.players.some((player) =>
+      !player ||
+      typeof player.id !== "string" ||
+      typeof player.name !== "string" ||
+      !Number.isSafeInteger(player.balance)
+    )
+  ) {
+    throw new Error("La partie sauvegardée est invalide.");
+  }
+  game.positions = game.positions || Object.fromEntries(game.players.map((player) => [player.id, 0]));
+  game.activePlayer = Number.isInteger(game.activePlayer) ? game.activePlayer % game.players.length : 0;
+  game.doubles = game.doubles || {};
+  game.owners = game.owners || {};
+  game.buildings = game.buildings || {};
+  game.boardLog = Array.isArray(game.boardLog) ? game.boardLog : [];
+  return game;
+}
+
+export function saveGame(game) {
+  if (game) localStorage.setItem(STORAGE_KEY, JSON.stringify(game));
+  else localStorage.removeItem(STORAGE_KEY);
+}
+
+export function transact(game, from, to, amount, description, metadata = {}) {
+  if (!game || from === to || !Number.isSafeInteger(amount) || amount <= 0 || amount > MAX_AMOUNT) {
+    throw new Error("Cette opération n'est pas valide.");
+  }
+
+  const payer = from === BANK_ID ? null : game.players.find((player) => player.id === from);
+  const receiver = to === BANK_ID ? null : game.players.find((player) => player.id === to);
+  if ((from !== BANK_ID && !payer) || (to !== BANK_ID && !receiver)) {
+    throw new Error("Un des comptes sélectionnés est introuvable.");
+  }
+  if (payer && payer.balance < amount) {
+    throw new Error(`${payer.name} n'a pas assez de fonds de jeu.`);
+  }
+
+  const updatedGame = JSON.parse(JSON.stringify(game));
+  const updatedPayer = from === BANK_ID ? null : updatedGame.players.find((player) => player.id === from);
+  const updatedReceiver = to === BANK_ID ? null : updatedGame.players.find((player) => player.id === to);
+  const changes = {};
+  if (updatedPayer) {
+    updatedPayer.balance -= amount;
+    changes[from] = -amount;
+  }
+  if (updatedReceiver) {
+    updatedReceiver.balance += amount;
+    changes[to] = amount;
+  }
+  updatedGame.history.push({
+    from,
+    to,
+    amount,
+    description,
+    time: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
+    timestamp: Date.now(),
+    changes,
+    metadata,
+  });
+  saveGame(updatedGame);
+  Object.assign(game, updatedGame);
+}
+
+export function money(value) {
+  return `${new Intl.NumberFormat("fr-FR").format(value)} M`;
+}
+
+export function playerName(game, id) {
+  if (id === BANK_ID) return "Banque";
+  return game.players.find((player) => player.id === id)?.name || "Joueur";
+}
