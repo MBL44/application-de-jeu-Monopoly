@@ -7,7 +7,7 @@
     <meta name="description" content="Le Hub des applications de votre partie de Monopoly.">
     <title>MONOPOLY — Hub des applications</title>
     <link rel="stylesheet" href="styles.css">
-    <script src="app.js" defer></script>
+    <script type="module" src="app.js"></script>
   </head>
   <body>
     <div class="app-shell">
@@ -25,6 +25,7 @@
           <button type="button" data-view="authority">Autorité</button>
           <button type="button" data-view="pay">MONOPOLY Pay</button>
           <button type="button" data-view="admin">Admin</button>
+          <a href="apps/parties/index.html">Multijoueur</a>
         </nav>
         <div class="demo-pill"><span class="status-dot" aria-hidden="true"></span> Démonstration</div>
       </header>
@@ -58,6 +59,7 @@
             <a href="apps/voyages/index.html">Voyages <span aria-hidden="true">↗</span></a>
             <a href="apps/declaration/index.html">Déclaration de monopole <span aria-hidden="true">↗</span></a>
             <a href="apps/pay/index.html">MONOPOLY Pay <span aria-hidden="true">↗</span></a>
+            <a href="apps/parties/index.html">Parties multijoueur <span aria-hidden="true">↗</span></a>
           </nav>
 
           <div class="section-title-row">
@@ -93,11 +95,20 @@
               <span class="app-icon icon-admin" aria-hidden="true">▦</span><span class="app-card-label">VUE DE DÉMONSTRATION</span>
               <strong>Administration</strong><span>Consultez les indicateurs fictifs de l'écosystème.</span><span class="card-arrow" aria-hidden="true">↗</span>
             </button>
+            <a class="app-card app-card-link" href="apps/parties/index.html">
+              <span class="app-icon icon-board" aria-hidden="true">♟</span><span class="app-card-label">JEU EN LIGNE</span>
+              <strong>Parties multijoueur</strong><span>Créez un salon, invitez des joueurs ou rejoignez le matchmaking.</span><span class="card-arrow" aria-hidden="true">↗</span>
+            </a>
           </div>
 
           <section class="hub-activity panel">
-            <div class="panel-heading"><div><p class="eyebrow">VIE DE LA PARTIE</p><h2>Activité récente</h2></div><span class="activity-live"><span class="status-dot" aria-hidden="true"></span> Locale</span></div>
+            <div class="panel-heading"><div><p class="eyebrow">VIE DE LA PARTIE</p><h2>Activité récente</h2></div><span id="activity-scope" class="activity-live"><span class="status-dot" aria-hidden="true"></span> Locale</span></div>
             <ol id="hub-activity-list" class="activity-list"></ol>
+          </section>
+          <section id="hub-chat-panel" class="hub-chat-panel panel" hidden>
+            <div class="panel-heading"><div><p class="eyebrow">MESSAGERIE DE LA PARTIE</p><h2>Chat du salon</h2></div><a href="apps/parties/index.html">Ouvrir le salon →</a></div>
+            <ol id="hub-chat-messages" class="chat-messages" aria-live="polite"></ol>
+            <form id="hub-chat-form" class="chat-form"><label class="visually-hidden" for="hub-chat-text">Message</label><input id="hub-chat-text" class="multiplayer-input" type="text" maxlength="500" placeholder="Écrire un message…" required><button class="primary-button" type="submit">Envoyer</button></form>
           </section>
         </section>
 

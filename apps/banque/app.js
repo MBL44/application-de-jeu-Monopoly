@@ -1,4 +1,17 @@
-import { BANK_ID, loadGame, money, playerName, saveGame, transact, TRAVEL_BOOKINGS_KEY } from "../shared/game-state.js";
+import {
+  BANK_ID,
+  connectGameEvents,
+  currentPlayerId,
+  getScopedStorageKey,
+  isSpectatorGame,
+  loadGame,
+  money,
+  playerName,
+  restoreLastGame,
+  saveGame,
+  transact,
+  TRAVEL_BOOKINGS_KEY,
+} from "../shared/game-state.js";
 
 const setupScreen = document.querySelector("#setup-screen");
 const gameScreen = document.querySelector("#game-screen");
@@ -57,13 +70,19 @@ function renderPlayers() {
   const receiver = document.querySelector("#receiver");
   const selectedPayer = payer.value;
   const selectedReceiver = receiver.value;
-  payer.replaceChildren(new Option("Banque", BANK_ID));
+  payer.replaceChildren();
+  const sessionPlayer = game.gameId ? currentPlayerId(game.gameId) : null;
+  if (!game.gameId) payer.add(new Option("Banque", BANK_ID));
   receiver.replaceChildren(new Option("Banque", BANK_ID));
   game.players.forEach((player) => {
-    payer.add(new Option(`${player.name} · ${money(player.balance)}`, player.id));
+    if (!game.gameId || (sessionPlayer && player.id === sessionPlayer)) {
+      payer.add(new Option(`${player.name} · ${money(player.balance)}`, player.id));
+    }
     receiver.add(new Option(`${player.name} · ${money(player.balance)}`, player.id));
   });
-  payer.value = [...payer.options].some((option) => option.value === selectedPayer) ? selectedPayer : BANK_ID;
+  payer.value = [...payer.options].some((option) => option.value === selectedPayer)
+    ? selectedPayer
+    : payer.options[0]?.value || "";
   receiver.value = [...receiver.options].some((option) => option.value === selectedReceiver) ? selectedReceiver : game.players[0].id;
   if (receiver.value === payer.value && payer.value !== BANK_ID) receiver.value = BANK_ID;
   if (receiver.value === BANK_ID && payer.value === BANK_ID) receiver.value = game.players[0].id;
@@ -184,7 +203,8 @@ function renderHistory() {
   document.querySelector("#empty-history").textContent = query
     ? "Aucune opération ne correspond à cette recherche."
     : "Les opérations apparaîtront ici.";
-  document.querySelector("#undo").disabled = game.history.length === 0;
+  document.querySelector("#undo").disabled = game.history.length === 0 || Boolean(game.gameId);
+  document.querySelector("#new-game").disabled = Boolean(game.gameId);
 }
 
 function render() {
@@ -199,6 +219,10 @@ function render() {
   renderPlayers();
   renderAccounts();
   renderHistory();
+  if (isSpectatorGame(game.gameId)) {
+    document.querySelectorAll("main button, main input, main select, main textarea")
+      .forEach((control) => { control.disabled = true; });
+  }
 }
 
 try {
@@ -206,11 +230,21 @@ try {
   if (game) {
     initializePlayerAccounts(game.players);
     saveGame(game);
+    if (game.gameId) connectGameEvents(game, (updatedGame) => {
+      game = updatedGame;
+      initializePlayerAccounts(game.players);
+      render();
+    }).catch((error) => showMessage(`Connexion à la partie impossible : ${error.message}`));
   }
 } catch (error) {
   showMessage(`Impossible de charger la partie : ${error.message}`);
 }
 render();
+if (!game) restoreLastGame((updatedGame) => {
+  game = updatedGame;
+  initializePlayerAccounts(game.players);
+  render();
+}).catch((error) => showMessage(`Reprise de la partie impossible : ${error.message}`));
 
 document.querySelector("#setup-form").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -259,6 +293,10 @@ document.querySelector("#setup-form").addEventListener("submit", (event) => {
 
 document.querySelector("#transaction-form").addEventListener("submit", (event) => {
   event.preventDefault();
+  if (game?.gameId && document.querySelector("#payer").value !== currentPlayerId(game.gameId)) {
+    showMessage("Vous ne pouvez utiliser que votre propre compte.");
+    return;
+  }
   try {
     transact(
       game,
@@ -456,18 +494,19 @@ document.querySelector("#undo").addEventListener("click", () => {
   let previousBookings = null;
   try {
     if (metadata.action === "travel-booking") {
-      previousBookings = localStorage.getItem(TRAVEL_BOOKINGS_KEY);
+      const bookingKey = getScopedStorageKey(TRAVEL_BOOKINGS_KEY);
+      previousBookings = localStorage.getItem(bookingKey);
       const savedBookings = previousBookings ? JSON.parse(previousBookings) : [];
       if (!Array.isArray(savedBookings)) throw new Error("Les réservations sauvegardées sont invalides.");
       const updatedBookings = savedBookings.filter((booking) => booking.id !== metadata.bookingId);
-      localStorage.setItem(TRAVEL_BOOKINGS_KEY, JSON.stringify(updatedBookings));
+      localStorage.setItem(bookingKey, JSON.stringify(updatedBookings));
     }
     updatedGame.updatedAt = Date.now();
     saveGame(updatedGame);
   } catch (error) {
     if (previousBookings !== null) {
       try {
-        localStorage.setItem(TRAVEL_BOOKINGS_KEY, previousBookings);
+        localStorage.setItem(getScopedStorageKey(TRAVEL_BOOKINGS_KEY), previousBookings);
       } catch (restoreError) {
         showMessage(`L'annulation a échoué (${error.message}) et la réservation n'a pas pu être restaurée (${restoreError.message}).`);
         return;
@@ -482,6 +521,10 @@ document.querySelector("#undo").addEventListener("click", () => {
 });
 
 document.querySelector("#new-game").addEventListener("click", () => {
+  if (game?.gameId) {
+    showMessage("Quittez la partie depuis le salon multijoueur.");
+    return;
+  }
   if (!window.confirm("Terminer cette partie et effacer ses données locales ?")) return;
   try {
     saveGame(null);

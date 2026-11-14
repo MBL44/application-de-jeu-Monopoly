@@ -1,6 +1,16 @@
 "use strict";
 
-const STORAGE_KEY = "monopoly-bank-game-v1";
+import {
+  eventsBus,
+  GAME_STORAGE_KEY,
+  getActiveGameId,
+  getGameStorageKey,
+  getMultiplayerSession,
+  isSpectatorGame,
+  writeGameState,
+} from "./apps/shared/events-bus.js";
+
+const STORAGE_KEY = GAME_STORAGE_KEY;
 const CASES_STORAGE_KEY = "monopoly-authority-cases-v1";
 const BANK_ID = "bank";
 const MAX_PLAYERS = 6;
@@ -71,9 +81,10 @@ const payItemSelect = document.querySelector("#pay-item");
 let state = loadGame();
 let declarationCases = loadCases();
 let currentView = "hub";
+let hubChatMessages = [];
 
 function loadGame() {
-  const saved = localStorage.getItem(STORAGE_KEY);
+  const saved = localStorage.getItem(getGameStorageKey(STORAGE_KEY, getActiveGameId()));
   if (!saved) return null;
 
   try {
@@ -113,8 +124,8 @@ function loadGame() {
 
 function saveGame() {
   try {
-    if (state) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    else localStorage.removeItem(STORAGE_KEY);
+    if (state && isSpectatorGame(state.gameId || getActiveGameId())) return false;
+    writeGameState(state, { publish: Boolean(state?.gameId) });
     return true;
   } catch (error) {
     showStatus(`La sauvegarde a échoué : ${error.message}`);
@@ -123,7 +134,7 @@ function saveGame() {
 }
 
 function loadCases() {
-  const saved = localStorage.getItem(CASES_STORAGE_KEY);
+  const saved = localStorage.getItem(getGameStorageKey(CASES_STORAGE_KEY));
   if (!saved) return [];
   try {
     const parsed = JSON.parse(saved);
@@ -137,7 +148,7 @@ function loadCases() {
 
 function saveCases() {
   try {
-    localStorage.setItem(CASES_STORAGE_KEY, JSON.stringify(declarationCases));
+    localStorage.setItem(getGameStorageKey(CASES_STORAGE_KEY), JSON.stringify(declarationCases));
   } catch (error) {
     showStatus(`La sauvegarde du dossier a échoué : ${error.message}`);
   }
@@ -226,6 +237,7 @@ function navigateTo(view) {
 }
 
 function renderAll() {
+  document.body.dataset.spectator = String(isSpectatorGame(state?.gameId));
   renderHub();
   renderBank();
   renderBoard();
@@ -234,6 +246,10 @@ function renderAll() {
   renderAuthority();
   renderPay();
   renderAdmin();
+  if (isSpectatorGame(state?.gameId)) {
+    document.querySelectorAll("main button, main input, main select, main textarea")
+      .forEach((control) => { control.disabled = true; });
+  }
 }
 
 function playerById(id) {
@@ -290,9 +306,18 @@ function renderHub() {
   const lastActivity = document.querySelector("#hub-last-activity");
   const activityList = document.querySelector("#hub-activity-list");
   const active = Boolean(state);
+  const multiplayer = Boolean(state?.gameId);
 
   playerCount.textContent = active ? String(state.players.length).padStart(2, "0") : "—";
-  gameStatus.textContent = active ? `${state.players.length} joueurs · partie active` : "Aucune partie active";
+  gameStatus.textContent = active
+    ? `${state.players.length} joueurs · ${multiplayer ? "partie synchronisée" : "partie active"}`
+    : "Aucune partie active";
+  document.querySelector("#activity-scope").lastChild.textContent = multiplayer ? "Synchronisé" : "Locale";
+  document.querySelector("#hub-chat-panel").hidden = !multiplayer;
+  document.querySelector("#hub-chat-form").hidden =
+    !multiplayer || isSpectatorGame(state?.gameId) || state.status === "finished";
+  document.querySelector("#hub-chat-text").disabled = isSpectatorGame(state?.gameId);
+  renderHubChat(hubChatMessages);
   const recent = active ? [
     ...state.boardLog,
     ...state.history.map((item) => ({
@@ -326,6 +351,31 @@ function renderHub() {
     item.append(icon, text, time);
     activityList.append(item);
   });
+}
+
+function renderHubChat(messages) {
+  const list = document.querySelector("#hub-chat-messages");
+  if (!list) return;
+  list.replaceChildren();
+  messages.slice(-50).forEach((item) => appendHubChatMessage(item));
+}
+
+function appendHubChatMessage(item) {
+  const list = document.querySelector("#hub-chat-messages");
+  if (!list || [...list.children].some((row) => row.dataset.messageId === item.id)) return;
+  const row = document.createElement("li");
+  row.className = "chat-message";
+  row.dataset.messageId = item.id;
+  const author = document.createElement("strong");
+  author.textContent = item.playerName;
+  const text = document.createElement("span");
+  text.textContent = item.text;
+  const time = document.createElement("time");
+  time.dateTime = new Date(item.at).toISOString();
+  time.textContent = new Date(item.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  row.append(author, text, time);
+  list.append(row);
+  list.scrollTop = list.scrollHeight;
 }
 
 function renderBank() {
@@ -374,13 +424,17 @@ function renderBankPlayers() {
 function renderBankSelects() {
   const selectedPayer = payerSelect.value;
   const selectedReceiver = receiverSelect.value;
-  payerSelect.replaceChildren(new Option("Banque", BANK_ID));
+  payerSelect.replaceChildren();
+  if (!state.gameId) payerSelect.add(new Option("Banque", BANK_ID));
   receiverSelect.replaceChildren(new Option("Banque", BANK_ID));
+  const sessionPlayer = state.gameId ? getMultiplayerSession(state.gameId)?.playerId : null;
   state.players.forEach((player) => {
-    payerSelect.add(new Option(player.name, player.id));
+    if (!state.gameId || (sessionPlayer && player.id === sessionPlayer)) payerSelect.add(new Option(player.name, player.id));
     receiverSelect.add(new Option(player.name, player.id));
   });
-  payerSelect.value = state.players.some((player) => player.id === selectedPayer) ? selectedPayer : BANK_ID;
+  payerSelect.value = [...payerSelect.options].some((option) => option.value === selectedPayer)
+    ? selectedPayer
+    : payerSelect.options[0]?.value || "";
   receiverSelect.value = state.players.some((player) => player.id === selectedReceiver) ? selectedReceiver : state.players[0].id;
   updateTransferOptions();
 }
@@ -422,7 +476,7 @@ function renderBankHistory() {
     list.append(item);
   });
   empty.hidden = state.history.length > 0;
-  undoButton.disabled = state.history.length === 0;
+  undoButton.disabled = state.history.length === 0 || Boolean(state.gameId);
 }
 
 function renderBoard() {
@@ -435,6 +489,10 @@ function renderBoard() {
   const activePlayer = state.players[state.activePlayer];
   document.querySelector("#active-player-name").textContent = activePlayer.name;
   document.querySelector("#board-turn-label").textContent = `TOUR ${state.boardLog.length + state.history.length + 1}`;
+  const sessionPlayer = state.gameId ? getMultiplayerSession(state.gameId)?.playerId : null;
+  document.querySelector("#roll-dice-button").disabled = isSpectatorGame(state.gameId) ||
+    Boolean(activePlayer.isBot) || state.status === "finished" ||
+    (Boolean(state.gameId) && activePlayer.id !== sessionPlayer);
   renderBoardTiles();
   renderBoardPlayers();
 }
@@ -635,6 +693,7 @@ function renderProperties() {
       } else {
         action.dataset.propertyAction = "buy";
         action.innerHTML = `Acheter <span>${formatMoney(property.price)}</span>`;
+        if (state.gameId && activePlayer().id !== getMultiplayerSession(state.gameId)?.playerId) action.disabled = true;
       }
     } else if (owner.id === activePlayer().id && isStreet(property) && propertyGroupOwned(property) && !building.hotel) {
       const group = PROPERTIES.filter((item) => item.group === property.group);
@@ -661,6 +720,7 @@ function renderProperties() {
       action.textContent = owner.id === activePlayer().id ? "Votre propriété" : `Joueur : ${owner.name}`;
       action.disabled = true;
     }
+    if (isSpectatorGame(state.gameId)) action.disabled = true;
     body.append(group, name, status, details, action);
     card.append(strip, body);
     list.append(card);
@@ -684,6 +744,10 @@ function purchaseProperty(propertyId) {
     return;
   }
   const player = activePlayer();
+  if (state.gameId && player.id !== getMultiplayerSession(state.gameId)?.playerId) {
+    showStatus("Seul le joueur actif peut acheter une propriété pendant son tour.");
+    return;
+  }
   if (player.balance < property.price) {
     showStatus(`${player.name} n'a pas assez de fonds de jeu pour cet achat.`);
     return;
@@ -837,10 +901,12 @@ function renderPay() {
     playerSelect.add(new Option("Créez d'abord une partie", ""));
     playerSelect.disabled = true;
   } else {
-    playerSelect.disabled = false;
-    state.players.forEach((player) => playerSelect.add(new Option(`${player.name} · ${formatMoney(player.balance)}`, player.id)));
+    const sessionPlayer = state.gameId ? getMultiplayerSession(state.gameId)?.playerId : null;
+    playerSelect.disabled = Boolean(state.gameId);
+    state.players.filter((player) => !state.gameId || (sessionPlayer && player.id === sessionPlayer))
+      .forEach((player) => playerSelect.add(new Option(`${player.name} · ${formatMoney(player.balance)}`, player.id)));
     if (state.players.some((player) => player.id === selectedPlayer)) playerSelect.value = selectedPlayer;
-    else playerSelect.value = activePlayer().id;
+    else playerSelect.value = sessionPlayer || activePlayer().id;
   }
 
   const selectedItem = payItemSelect.value;
@@ -1020,6 +1086,10 @@ document.querySelector("#undo-button").addEventListener("click", () => {
 });
 
 document.querySelector("#new-game-button").addEventListener("click", () => {
+  if (state?.gameId) {
+    showStatus("Une partie multijoueur ne peut pas être effacée depuis Banque. Quittez-la depuis le salon.");
+    return;
+  }
   if (!window.confirm("Terminer cette partie et effacer ses données locales ?")) return;
   state = null;
   saveGame();
@@ -1059,6 +1129,10 @@ document.querySelector("#pay-form").addEventListener("submit", (event) => {
   const player = playerById(playerId);
   if (!player || !item) {
     showStatus("Choisissez un compte joueur et un achat fictif.");
+    return;
+  }
+  if (state.gameId && player.id !== getMultiplayerSession(state.gameId)?.playerId) {
+    showStatus("Un joueur ne peut régler qu'avec son propre compte.");
     return;
   }
   if (player.balance < item.price) {
@@ -1109,6 +1183,19 @@ document.querySelector("#declaration-form").addEventListener("submit", (event) =
   renderAuthority();
 });
 
+document.querySelector("#hub-chat-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const input = document.querySelector("#hub-chat-text");
+  const text = input.value.trim();
+  if (!state?.gameId || !text || isSpectatorGame(state.gameId)) return;
+  try {
+    await eventsBus.request("game:chat", { gameId: state.gameId, text });
+    input.value = "";
+  } catch (error) {
+    showStatus(error.message);
+  }
+});
+
 makeSetupPlayer("Joueur 1", false);
 makeSetupPlayer("Joueur 2", false);
 const requestedView = window.location.hash.slice(1);
@@ -1122,3 +1209,25 @@ document.querySelectorAll(".app-nav [data-view]").forEach((button) => {
 });
 if (!window.location.hash) window.location.hash = currentView;
 renderAll();
+
+if (state?.gameId) {
+  eventsBus.attachGame(state, (updatedState) => {
+    state = updatedState;
+    renderAll();
+  }).then((response) => {
+    hubChatMessages = response?.room?.chat || [];
+    renderHubChat(hubChatMessages);
+  }).catch((error) => showStatus(`Connexion à la partie impossible : ${error.message}`));
+} else if (!state) eventsBus.restoreLastGame((updatedState) => {
+  if (!updatedState) return;
+  state = updatedState;
+  renderAll();
+}).catch((error) => showStatus(`Reprise de la partie impossible : ${error.message}`));
+eventsBus.on("game:chat", (response) => {
+  if (response.gameId === state?.gameId && response.message) {
+    hubChatMessages.push(response.message);
+    hubChatMessages = hubChatMessages.slice(-50);
+    appendHubChatMessage(response.message);
+  }
+});
+eventsBus.on("state-conflict", () => showStatus("Une modification concurrente a été reçue; l'état du serveur a été rechargé."));

@@ -177,6 +177,8 @@ input:focus, select:focus { border-color: #709084 !important; box-shadow: 0 0 0 
 .app-nav button { padding: 9px 10px; border: 0; border-radius: 5px; background: transparent; color: #738078; font-size: 10px; white-space: nowrap; }
 .app-nav button:hover, .app-nav button.active { background: #e8eee8; color: var(--green); }
 .app-nav button.active { font-weight: 700; }
+.app-nav a { padding: 9px 10px; border-radius: 5px; color: #738078; font-size: 10px; text-decoration: none; white-space: nowrap; }
+.app-nav a:hover { background: #e8eee8; color: var(--green); }
 .demo-pill { flex: 0 0 auto; padding: 7px 10px; border: 1px solid #e6e5dc; border-radius: 18px; color: #748077; font-size: 9px; white-space: nowrap; }
 .demo-pill .status-dot { width: 6px; height: 6px; }
 .view { padding: 38px 0 50px; }
@@ -219,6 +221,7 @@ input:focus, select:focus { border-color: #709084 !important; box-shadow: 0 0 0 
 .app-card { position: relative; display: flex; min-height: 190px; flex-direction: column; align-items: flex-start; padding: 17px; border: 1px solid #e9e8df; border-radius: 9px; background: var(--card); color: var(--ink); text-align: left; transition: transform .16s, border-color .16s, box-shadow .16s; }
 .app-card:hover { transform: translateY(-2px); border-color: #c9d5ca; box-shadow: 0 10px 24px rgba(32,48,40,.07); }
 .app-card-featured { border-color: #d5c59f; background: #faf8f1; }
+.app-card-link { color: inherit; text-decoration: none; }
 .app-icon { display: grid; width: 34px; height: 34px; margin-bottom: 12px; place-items: center; border-radius: 9px; font-family: Georgia, serif; font-size: 18px; }
 .icon-board, .icon-bank { background: #e8eee8; color: var(--green); }
 .icon-properties { background: #f2ecdc; color: #a5864e; }
@@ -235,6 +238,24 @@ input:focus, select:focus { border-color: #709084 !important; box-shadow: 0 0 0 
 .hub-activity .panel-heading h2 { font-size: 18px; }
 .activity-live { color: #899187; font-size: 9px; }
 .activity-live .status-dot { width: 6px; height: 6px; background: #9da997; }
+.hub-chat-panel { display: grid; gap: 10px; margin-top: 14px; padding: 16px 20px; }
+.hub-chat-panel .panel-heading { margin: 0; }
+.hub-chat-panel .panel-heading h2 { font-size: 18px; }
+.hub-chat-panel .panel-heading a { color: var(--green); font-size: 10px; text-decoration: none; }
+.hub-chat-panel .chat-messages { max-height: 220px; }
+.hub-chat-panel .chat-form { max-width: 700px; }
+.multiplayer-input { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); font: inherit; font-size: 11px; }
+.multiplayer-input:focus { border-color: #709084; outline: none; box-shadow: 0 0 0 3px rgba(33,78,67,.09); }
+.chat-messages { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; margin: 0; padding: 4px 2px 8px; list-style: none; }
+.chat-message { display: grid; gap: 3px; padding: 8px 10px; border-radius: 7px; background: #f6f5ef; }
+.chat-message strong { color: var(--green); font-size: 9px; }
+.chat-message span { color: #59665c; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.chat-message time { color: #9ba197; font-size: 8px; }
+.chat-form { display: flex; align-items: center; gap: 7px; padding-top: 9px; border-top: 1px solid #efeee7; }
+.chat-form .primary-button { width: auto; min-height: 38px; padding: 8px 11px; }
+.multiplayer-toast { position: fixed; z-index: 20; right: 22px; bottom: 22px; max-width: min(390px,calc(100vw - 32px)); padding: 12px 16px; border: 1px solid #d5e0d6; border-radius: 8px; background: #f3f8f2; color: #365747; box-shadow: 0 12px 35px rgba(34,51,39,.14); font-size: 11px; opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; }
+.multiplayer-toast.is-visible { opacity: 1; transform: translateY(0); }
+body[data-spectator="true"] form button, body[data-spectator="true"] #roll-dice-button, body[data-spectator="true"] .property-action { pointer-events: none; opacity: .5; }
 .activity-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .activity-list li { display: grid; grid-template-columns: 25px minmax(0,1fr) 44px; gap: 9px; align-items: center; min-height: 38px; border-top: 1px solid #f1f0e9; }
 .activity-bullet { display: grid; width: 22px; height: 22px; place-items: center; border-radius: 50%; background: #edf2eb; color: #548064; font-size: 11px; }
