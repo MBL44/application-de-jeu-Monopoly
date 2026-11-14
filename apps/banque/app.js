@@ -241,6 +241,7 @@ document.querySelector("#setup-form").addEventListener("submit", (event) => {
     owners: {},
     buildings: {},
     mortgages: {},
+    installments: {},
     tradeOffers: [],
     boardLog: [],
     updatedAt: Date.now(),
@@ -435,6 +436,12 @@ document.querySelector("#undo").addEventListener("click", () => {
         counter.status = "Contre-offre reçue";
         counter.history.push({ status: counter.status, date: new Date().toLocaleString("fr-FR"), note: "Échange annulé" });
       }
+    }
+    if (metadata.action === "property-installment") {
+      if (metadata.previousPlan) updatedGame.installments[metadata.propertyId] = metadata.previousPlan;
+      else delete updatedGame.installments[metadata.propertyId];
+      if (metadata.previousOwner) updatedGame.owners[metadata.propertyId] = metadata.previousOwner;
+      else delete updatedGame.owners[metadata.propertyId];
     }
   }
   if (updatedGame.players.some((player) =>

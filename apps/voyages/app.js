@@ -181,6 +181,7 @@ function renderProperties() {
   PROPERTIES.forEach((property) => {
     const ownerId = game.owners[property.id];
     const owner = playerById(ownerId);
+    const installment = game.installments[property.id];
     const building = buildingFor(property.id);
     const card = document.createElement("article");
     card.className = "voyage-property-card panel";
@@ -193,18 +194,23 @@ function renderProperties() {
     const meta = document.createElement("p");
     const buildingLabel = building.hotel ? "1 hôtel" : `${building.houses} maison${building.houses === 1 ? "" : "s"}`;
     const mortgageLabel = game.mortgages[property.id] ? " · Hypothéquée" : "";
-    meta.textContent = `${property.group} · ${owner ? `Propriétaire : ${owner.name}` : "Disponible"} · ${buildingLabel}${mortgageLabel}`;
+    meta.textContent = `${property.group} · ${owner ? `Propriétaire : ${owner.name}` : installment ? `Paiement en cours par ${playerById(installment.playerId)?.name || "un joueur"}` : "Disponible"} · ${buildingLabel}${mortgageLabel}`;
     const rent = document.createElement("small");
     rent.textContent = `Prix ${money(property.price)} · Loyer ${propertyRentLabel(property)}`;
     content.append(name, meta, rent);
     const actions = document.createElement("div");
     actions.className = "property-actions";
     if (owner) owned += 1;
-    if (!owner) {
+    if (!owner && !installment) {
       actions.append(
         propertyButton(property, "buy", `Acheter · ${money(property.price)}`, !activePlayer || activePlayer.balance < property.price),
         propertyButton(property, "auction", "Enchérir"),
       );
+    } else if (!owner && installment) {
+      const reserved = document.createElement("span");
+      reserved.className = "property-owner-label";
+      reserved.textContent = "Réservée pendant le paiement";
+      actions.append(reserved);
     } else if (activePlayer?.id === owner.id) {
       if (!property.type && groupOwned(property, owner.id) && !game.mortgages[property.id]) {
         const group = groupProperties(property);
@@ -308,7 +314,9 @@ function renderAuctionPropertySelect() {
     return;
   }
   PROPERTIES.forEach((property) => {
-    if (!game.owners[property.id]) select.add(new Option(`${property.name} · ${money(property.price)}`, property.id));
+    if (!game.owners[property.id] && !game.installments[property.id]) {
+      select.add(new Option(`${property.name} · ${money(property.price)}`, property.id));
+    }
   });
   if ([...select.options].some((option) => option.value === selected)) select.value = selected;
   document.querySelector("#auction-form").hidden = Boolean(game.auction);
@@ -513,7 +521,7 @@ function renderAll() {
 
 function buyProperty(property) {
   const buyer = selectedPropertyPlayer();
-  if (!buyer || game.owners[property.id]) return;
+  if (!buyer || game.owners[property.id] || game.installments[property.id]) return;
   try {
     transact(game, buyer.id, BANK_ID, property.price, `Achat · ${property.name}`, {
       action: "property-purchase",
@@ -859,7 +867,7 @@ document.querySelector("#trade-offers").addEventListener("click", (event) => {
 });
 
 function startAuction(property) {
-  if (!game || game.auction || game.owners[property.id]) return;
+  if (!game || game.auction || game.owners[property.id] || game.installments[property.id]) return;
   const updatedGame = JSON.parse(JSON.stringify(game));
   const now = Date.now();
   updatedGame.auction = {

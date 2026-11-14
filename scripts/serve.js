@@ -9,10 +9,11 @@ const APP_PATHS = {
   banque: "apps/banque/index.html",
   voyages: "apps/voyages/index.html",
   declaration: "apps/declaration/index.html",
+  pay: "apps/pay/index.html",
 };
 const selectedApp = process.argv[2];
 if (selectedApp && !Object.prototype.hasOwnProperty.call(APP_PATHS, selectedApp)) {
-  console.error(`Application inconnue : ${selectedApp}. Choisissez banque, voyages ou declaration.`);
+  console.error(`Application inconnue : ${selectedApp}. Choisissez banque, voyages, declaration ou pay.`);
   process.exit(1);
 }
 

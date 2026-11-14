@@ -29,6 +29,7 @@ export function loadGame() {
   game.owners = game.owners || {};
   game.buildings = game.buildings || {};
   game.mortgages = game.mortgages || {};
+  game.installments = game.installments || {};
   game.tradeOffers = Array.isArray(game.tradeOffers) ? game.tradeOffers : [];
   game.boardLog = Array.isArray(game.boardLog) ? game.boardLog : [];
   game.turnNumber = Number.isSafeInteger(game.turnNumber) ? game.turnNumber : game.boardLog.length;
