@@ -37,10 +37,39 @@ Joueur 2</textarea>
         </div>
         <div id="game-screen" hidden>
           <section class="panel standalone-panel">
-            <div class="panel-heading"><div><p class="eyebrow">VOTRE TABLE</p><h2>Les comptes sont à jour.</h2></div><div class="standalone-actions"><span id="player-count" class="count-badge"></span><button id="new-game" class="quiet-button" type="button">Nouvelle partie</button></div></div>
+            <div class="panel-heading"><div><p class="eyebrow">VOTRE TABLE</p><h2 id="welcome-heading">Vos finances en un coup d'œil.</h2><p id="last-updated" class="game-subtitle"></p></div><div class="standalone-actions"><span id="player-count" class="count-badge"></span><button id="new-game" class="quiet-button" type="button">Nouvelle partie</button></div></div>
             <ul id="players-list" class="standalone-list"></ul>
           </section>
-          <div class="standalone-grid" style="margin-top:16px">
+          <div class="standalone-grid bank-overview">
+            <section class="panel standalone-panel">
+              <div class="panel-heading"><div><p class="eyebrow">MES COMPTES</p><h2>Épargne & projets</h2></div><label class="account-player-field">Joueur<select id="account-player" aria-label="Joueur dont afficher les comptes"></select></label></div>
+              <div id="account-balances" class="account-balance-grid"></div>
+              <div class="project-progress"><div><span>Projet « Les clés de chez vous »</span><strong id="project-progress-label">0 %</strong></div><progress id="project-progress" max="100" value="0"></progress></div>
+              <form id="savings-form" class="standalone-form savings-form">
+                <p class="eyebrow">VIREMENT ENTRE MES COMPTES</p>
+                <label class="field-label" for="savings-from">De</label><select id="savings-from" required><option value="checking">Compte courant</option><option value="savings">Livret A</option><option value="project">Épargne projets</option></select>
+                <label class="field-label" for="savings-to">Vers</label><select id="savings-to" required><option value="savings">Livret A</option><option value="checking">Compte courant</option><option value="project">Épargne projets</option></select>
+                <label class="field-label" for="savings-amount">Montant fictif</label><input id="savings-amount" type="number" min="1" max="999999999" step="1" required>
+                <button class="primary-button" type="submit">Alimenter mon épargne <span aria-hidden="true">→</span></button>
+              </form>
+            </section>
+            <section class="panel standalone-panel card-account-panel">
+              <p class="eyebrow">MA CARTE</p><h2>Carte de débit immédiat</h2>
+              <div class="demo-card"><span>MONOPOLY</span><strong>•••• 2026</strong><span>CARTE FICTIVE</span></div>
+              <p id="card-status" class="game-subtitle">Carte active</p>
+              <button id="toggle-card" class="quiet-button" type="button">Verrouiller la carte</button>
+              <div class="monthly-cap"><div><span>Paiements du mois</span><strong id="monthly-spend">0 M / 3 000 M</strong></div><progress id="monthly-progress" max="3000" value="0"></progress></div>
+              <form id="card-payment-form" class="standalone-form card-payment-form">
+                <p class="eyebrow">PAYER AVEC MA CARTE</p>
+                <label class="field-label" for="card-payment-receiver">Destinataire</label><select id="card-payment-receiver" required></select>
+                <label class="field-label" for="card-payment-amount">Montant fictif</label><input id="card-payment-amount" type="number" min="1" max="999999999" step="1" required>
+                <label class="field-label" for="card-payment-description">Libellé (facultatif)</label><input id="card-payment-description" type="text" maxlength="60" placeholder="Achat, service…">
+                <button id="card-payment-submit" class="primary-button" type="submit">Payer avec la carte <span aria-hidden="true">→</span></button>
+                <p class="form-help">Plafond fictif de 3 000 M par mois. Le verrouillage bloque les paiements par carte.</p>
+              </form>
+            </section>
+          </div>
+          <div class="standalone-grid">
             <section class="panel standalone-panel"><p class="eyebrow">MOUVEMENT DE FONDS</p><h2>Nouvelle transaction</h2>
               <form id="transaction-form" class="standalone-form">
                 <label class="field-label" for="payer">De</label><select id="payer" required></select>
@@ -50,7 +79,10 @@ Joueur 2</textarea>
                 <button class="primary-button" type="submit">Valider l'opération <span aria-hidden="true">→</span></button>
               </form>
             </section>
-            <section class="panel standalone-panel"><div class="panel-heading"><div><p class="eyebrow">GARDEZ LE FIL</p><h2>Historique</h2></div><button id="undo" class="quiet-button" type="button" disabled>↶ Annuler</button></div><ol id="history-list" class="standalone-list"></ol><p id="empty-history" class="standalone-empty">Les opérations apparaîtront ici.</p></section>
+            <section class="panel standalone-panel"><div class="panel-heading"><div><p class="eyebrow">GARDEZ LE FIL</p><h2>Historique</h2></div><div class="standalone-actions"><button id="export-history" class="quiet-button" type="button">Exporter CSV</button><button id="undo" class="quiet-button" type="button" disabled>↶ Annuler</button></div></div>
+              <label class="field-label" for="history-search">Rechercher une opération</label><input id="history-search" class="history-search" type="search" placeholder="Nom, libellé, montant…">
+              <ol id="history-list" class="standalone-list"></ol><p id="empty-history" class="standalone-empty">Les opérations apparaîtront ici.</p>
+            </section>
           </div>
         </div>
         <p id="message" class="standalone-message" role="status" aria-live="polite"></p>
