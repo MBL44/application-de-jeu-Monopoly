@@ -1,4 +1,11 @@
-import { loadGame } from "../shared/game-state.js";
+import {
+  connectGameEvents,
+  currentPlayerId,
+  getScopedStorageKey,
+  isSpectatorGame,
+  loadGame,
+  restoreLastGame,
+} from "../shared/game-state.js";
 
 const CASES_KEY = "monopoly-authority-cases-v1";
 const DRAFT_KEY = "monopoly-authority-draft-v1";
@@ -14,6 +21,14 @@ let draft = null;
 let savedEvidence = [];
 let editingCaseId = null;
 let currentStep = 0;
+
+function casesStorageKey() {
+  return getScopedStorageKey(CASES_KEY);
+}
+
+function draftStorageKey() {
+  return getScopedStorageKey(DRAFT_KEY);
+}
 
 function showMessage(text, success = false) {
   message.textContent = text;
@@ -34,8 +49,9 @@ function renderPlayers() {
   }
   declarantSelect.disabled = false;
   targetSelect.disabled = false;
+  const sessionPlayer = game.gameId ? currentPlayerId(game.gameId) : null;
   game.players.forEach((player) => {
-    declarantSelect.add(new Option(player.name, player.id));
+    if (!game.gameId || (sessionPlayer && player.id === sessionPlayer)) declarantSelect.add(new Option(player.name, player.id));
     targetSelect.add(new Option(player.name, player.id));
   });
   declarantSelect.value = game.players.some((player) => player.id === selectedDeclarant)
@@ -226,7 +242,7 @@ function renderCases() {
 function saveDraft(showConfirmation = true) {
   try {
     draft = collectDraft();
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    localStorage.setItem(draftStorageKey(), JSON.stringify(draft));
     renderCases();
     showStep(currentStep);
     if (showConfirmation) showMessage("Brouillon enregistré sur cet appareil.", true);
@@ -251,7 +267,7 @@ function loadDraft(data) {
 }
 
 function saveCases(nextCases) {
-  localStorage.setItem(CASES_KEY, JSON.stringify(nextCases));
+  localStorage.setItem(casesStorageKey(), JSON.stringify(nextCases));
   cases = nextCases;
   renderCases();
 }
@@ -329,8 +345,8 @@ function completeDeclaration(event) {
   }
 
   try {
-    localStorage.setItem(CASES_KEY, JSON.stringify(nextCases));
-    localStorage.removeItem(DRAFT_KEY);
+    localStorage.setItem(casesStorageKey(), JSON.stringify(nextCases));
+    localStorage.removeItem(draftStorageKey());
     cases = nextCases;
     draft = null;
     editingCaseId = null;
@@ -347,10 +363,10 @@ function completeDeclaration(event) {
 
 try {
   game = loadGame();
-  const savedCases = localStorage.getItem(CASES_KEY);
+  const savedCases = localStorage.getItem(casesStorageKey());
   cases = savedCases ? JSON.parse(savedCases) : [];
   if (!Array.isArray(cases)) throw new Error("Les dossiers sauvegardés sont invalides.");
-  const savedDraft = localStorage.getItem(DRAFT_KEY);
+  const savedDraft = localStorage.getItem(draftStorageKey());
   draft = savedDraft ? JSON.parse(savedDraft) : null;
   if (draft && (typeof draft !== "object" || Array.isArray(draft))) throw new Error("Le brouillon sauvegardé est invalide.");
 } catch (error) {
@@ -363,6 +379,24 @@ renderPlayers();
 renderCases();
 if (draft) loadDraft(draft);
 else showStep(0);
+if (isSpectatorGame(game?.gameId)) {
+  document.querySelectorAll("main button, main input, main select, main textarea")
+    .forEach((control) => { control.disabled = true; });
+}
+if (game?.gameId) connectGameEvents(game, (updatedGame) => {
+  game = updatedGame;
+  renderPlayers();
+  renderCases();
+  if (isSpectatorGame(game.gameId)) {
+    document.querySelectorAll("main button, main input, main select, main textarea")
+      .forEach((control) => { control.disabled = true; });
+  }
+}).catch((error) => showMessage(`Connexion à la partie impossible : ${error.message}`));
+else if (!game) restoreLastGame((updatedGame) => {
+  game = updatedGame;
+  renderPlayers();
+  renderCases();
+}).catch((error) => showMessage(`Reprise de la partie impossible : ${error.message}`));
 
 document.querySelector("#next-step").addEventListener("click", () => {
   if (!validateCurrentStep()) return;
@@ -379,7 +413,7 @@ document.querySelector("#save-draft").addEventListener("click", () => saveDraft(
 document.querySelector("#discard-draft").addEventListener("click", () => {
   if (!window.confirm("Supprimer le brouillon enregistré sur cet appareil ?")) return;
   try {
-    localStorage.removeItem(DRAFT_KEY);
+    localStorage.removeItem(draftStorageKey());
     draft = null;
     editingCaseId = null;
     savedEvidence = [];

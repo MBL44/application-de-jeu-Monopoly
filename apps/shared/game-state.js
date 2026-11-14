@@ -1,13 +1,23 @@
-export const STORAGE_KEY = "monopoly-bank-game-v1";
+import {
+  eventsBus,
+  GAME_STORAGE_KEY,
+  getActiveGameId,
+  getMultiplayerSession,
+  getScopedStorageKey,
+  isSpectatorGame,
+  readGameState,
+  setActiveGame,
+  writeGameState,
+} from "./events-bus.js";
+
+export const STORAGE_KEY = GAME_STORAGE_KEY;
 export const TRAVEL_BOOKINGS_KEY = "monopoly-travel-bookings-v1";
 export const BANK_ID = "bank";
 export const MAX_AMOUNT = 999999999;
 
 export function loadGame() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (!saved) return null;
-
-  const game = JSON.parse(saved);
+  const game = readGameState();
+  if (!game) return null;
   if (
     !game ||
     !Array.isArray(game.players) ||
@@ -37,8 +47,28 @@ export function loadGame() {
 }
 
 export function saveGame(game) {
-  if (game) localStorage.setItem(STORAGE_KEY, JSON.stringify(game));
-  else localStorage.removeItem(STORAGE_KEY);
+  if (game && isSpectatorGame(game.gameId || getActiveGameId())) return;
+  writeGameState(game, { publish: Boolean(game?.gameId) });
+}
+
+export function connectGameEvents(game, onState) {
+  return eventsBus.attachGame(game, onState);
+}
+
+export function restoreLastGame(onState) {
+  return eventsBus.restoreLastGame(onState);
+}
+
+export function scopedStorageKey(baseKey) {
+  return getScopedStorageKey(baseKey);
+}
+
+export function activateGame(gameId) {
+  setActiveGame(gameId);
+}
+
+export function currentPlayerId(gameId = getActiveGameId()) {
+  return getMultiplayerSession(gameId)?.playerId || null;
 }
 
 export function transact(game, from, to, amount, description, metadata = {}, mutation = null) {

@@ -1,4 +1,15 @@
-import { BANK_ID, loadGame, money, saveGame, transact } from "../shared/game-state.js";
+import {
+  BANK_ID,
+  connectGameEvents,
+  currentPlayerId,
+  getScopedStorageKey,
+  isSpectatorGame,
+  loadGame,
+  money,
+  restoreLastGame,
+  saveGame,
+  transact,
+} from "../shared/game-state.js";
 import { PROPERTIES } from "../shared/properties.js";
 
 const TRAVEL_OFFERS = [
@@ -83,7 +94,7 @@ function renderOffers() {
   if (TRAVEL_OFFERS.some((offer) => offer.id === selected)) offerSelect.value = selected;
 }
 
-function fillPlayerSelect(id, placeholder, selectedValue = "") {
+function fillPlayerSelect(id, placeholder, selectedValue = "", ownOnly = false) {
   const select = document.querySelector(`#${id}`);
   const selected = selectedValue || select.value;
   select.replaceChildren(new Option(placeholder, ""));
@@ -92,17 +103,20 @@ function fillPlayerSelect(id, placeholder, selectedValue = "") {
     return;
   }
   select.disabled = false;
-  game.players.forEach((player) => select.add(new Option(player.name, player.id)));
+  const sessionPlayer = game.gameId ? currentPlayerId(game.gameId) : null;
+  game.players
+    .filter((player) => !ownOnly || !game.gameId || player.id === sessionPlayer)
+    .forEach((player) => select.add(new Option(player.name, player.id)));
   select.value = game.players.some((player) => player.id === selected)
     ? selected
     : game.players[game.activePlayer]?.id || game.players[0].id;
 }
 
 function renderPlayerSelects() {
-  fillPlayerSelect("traveler", "Choisir un joueur");
-  fillPlayerSelect("property-player", "Choisir un joueur");
-  fillPlayerSelect("rent-player", "Joueur qui paie");
-  fillPlayerSelect("trade-seller", "Joueur vendeur");
+  fillPlayerSelect("traveler", "Choisir un joueur", "", true);
+  fillPlayerSelect("property-player", "Choisir un joueur", "", true);
+  fillPlayerSelect("rent-player", "Joueur qui paie", "", true);
+  fillPlayerSelect("trade-seller", "Joueur vendeur", "", true);
   fillPlayerSelect("trade-buyer", "Joueur destinataire");
   renderTradeProperties();
   renderRentProperties();
@@ -506,17 +520,23 @@ function renderAll() {
     traveler.add(new Option("Créez une partie dans MONOPOLY Banque", ""));
     traveler.disabled = true;
   } else {
-    traveler.disabled = false;
-    game.players.forEach((player) => traveler.add(new Option(`${player.name} · ${money(player.balance)}`, player.id)));
+    const sessionPlayer = game.gameId ? currentPlayerId(game.gameId) : null;
+    traveler.disabled = Boolean(game.gameId);
+    game.players.filter((player) => !game.gameId || player.id === sessionPlayer)
+      .forEach((player) => traveler.add(new Option(`${player.name} · ${money(player.balance)}`, player.id)));
     traveler.value = game.players.some((player) => player.id === selectedTraveler)
       ? selectedTraveler
-      : game.players[game.activePlayer]?.id || game.players[0].id;
+      : sessionPlayer || game.players[game.activePlayer]?.id || game.players[0].id;
   }
   renderProperties();
   renderTradeOffers();
   renderAuction();
   renderBookings();
   updateBookingTotal();
+  if (isSpectatorGame(game?.gameId)) {
+    document.querySelectorAll("main button, main input, main select, main textarea")
+      .forEach((control) => { control.disabled = true; });
+  }
 }
 
 function buyProperty(property) {
@@ -686,12 +706,12 @@ document.querySelector("#booking-form").addEventListener("submit", (event) => {
   const previousBookings = bookings;
   try {
     bookings = [booking, ...bookings];
-    localStorage.setItem(TRAVEL_BOOKINGS_KEY, JSON.stringify(bookings));
+    localStorage.setItem(getScopedStorageKey(TRAVEL_BOOKINGS_KEY), JSON.stringify(bookings));
     try {
       transact(game, player.id, BANK_ID, offer.price, `Voyages · ${offer.title}`, { action: "travel-booking", bookingId: booking.id });
     } catch (error) {
       bookings = previousBookings;
-      localStorage.setItem(TRAVEL_BOOKINGS_KEY, JSON.stringify(bookings));
+      localStorage.setItem(getScopedStorageKey(TRAVEL_BOOKINGS_KEY), JSON.stringify(bookings));
       throw error;
     }
     renderAll();
@@ -893,7 +913,7 @@ document.querySelector("#auction-form").addEventListener("submit", (event) => {
 
 try {
   game = loadGame();
-  const saved = localStorage.getItem(TRAVEL_BOOKINGS_KEY);
+  const saved = localStorage.getItem(getScopedStorageKey(TRAVEL_BOOKINGS_KEY));
   bookings = saved ? JSON.parse(saved) : [];
   if (!Array.isArray(bookings)) throw new Error("Les réservations sauvegardées sont invalides.");
   if (game) {
@@ -909,5 +929,13 @@ try {
 }
 renderOffers();
 renderAll();
+if (game?.gameId) connectGameEvents(game, (updatedGame) => {
+  game = updatedGame;
+  renderAll();
+}).catch((error) => showMessage(`Connexion à la partie impossible : ${error.message}`));
+else if (!game) restoreLastGame((updatedGame) => {
+  game = updatedGame;
+  renderAll();
+}).catch((error) => showMessage(`Reprise de la partie impossible : ${error.message}`));
 setInterval(updateAuctionCountdown, 1000);
 updateAuctionCountdown();

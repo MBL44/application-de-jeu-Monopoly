@@ -4,10 +4,24 @@
   "private": true,
   "description": "Prototype local des applications MONOPOLY.",
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start:next": "next start",
     "start": "node scripts/serve.js",
+    "dev:vercel": "next dev",
+    "build:vercel": "next build",
+    "start:vercel": "next start",
     "start:banque": "node scripts/serve.js banque",
     "start:voyages": "node scripts/serve.js voyages",
     "start:declaration": "node scripts/serve.js declaration",
-    "start:pay": "node scripts/serve.js pay"
+    "start:pay": "node scripts/serve.js pay",
+    "start:parties": "node scripts/serve.js parties"
+  },
+  "dependencies": {
+    "mongodb": "^6.19.0",
+    "next": "^15.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "ws": "^8.18.0"
   }
 }
