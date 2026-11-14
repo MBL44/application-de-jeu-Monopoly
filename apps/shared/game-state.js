@@ -28,7 +28,10 @@ export function loadGame() {
   game.doubles = game.doubles || {};
   game.owners = game.owners || {};
   game.buildings = game.buildings || {};
+  game.mortgages = game.mortgages || {};
+  game.tradeOffers = Array.isArray(game.tradeOffers) ? game.tradeOffers : [];
   game.boardLog = Array.isArray(game.boardLog) ? game.boardLog : [];
+  game.turnNumber = Number.isSafeInteger(game.turnNumber) ? game.turnNumber : game.boardLog.length;
   return game;
 }
 
@@ -37,7 +40,7 @@ export function saveGame(game) {
   else localStorage.removeItem(STORAGE_KEY);
 }
 
-export function transact(game, from, to, amount, description, metadata = {}) {
+export function transact(game, from, to, amount, description, metadata = {}, mutation = null) {
   if (!game || from === to || !Number.isSafeInteger(amount) || amount <= 0 || amount > MAX_AMOUNT) {
     throw new Error("Cette opération n'est pas valide.");
   }
@@ -61,6 +64,9 @@ export function transact(game, from, to, amount, description, metadata = {}) {
   }
   if (updatedReceiver) {
     updatedReceiver.balance += amount;
+    if (!Number.isSafeInteger(updatedReceiver.balance)) {
+      throw new Error(`${updatedReceiver.name} dépasserait la limite de solde autorisée.`);
+    }
     changes[to] = amount;
   }
   updatedGame.history.push({
@@ -73,6 +79,8 @@ export function transact(game, from, to, amount, description, metadata = {}) {
     changes,
     metadata,
   });
+  if (mutation) mutation(updatedGame);
+  updatedGame.updatedAt = Date.now();
   saveGame(updatedGame);
   Object.assign(game, updatedGame);
 }

@@ -20,8 +20,8 @@ Les applications utilisent le stockage local du navigateur. Les comptes de la Ba
 
 ## Applications autonomes
 
-- [MONOPOLY Banque](apps/banque/README.md) — comptes, virements et historique.
-- [MONOPOLY Voyages](apps/voyages/README.md) — offres et réservations fictives.
-- [Déclaration de monopole](apps/declaration/README.md) — dépôt et suivi local des dossiers.
+- [MONOPOLY Banque](apps/banque/README.md) — comptes de jeu, épargne, suivi des paiements et historique exportable.
+- [MONOPOLY Voyages](apps/voyages/README.md) — séjours, portefeuille immobilier, loyers, constructions, hypothèques, négociations et enchères.
+- [Déclaration de monopole](apps/declaration/README.md) — formulaire guidé, brouillons, statuts et historique local des dossiers.
 
 Toutes les fonctions sont des simulations. Aucun compte distant, service administratif, fournisseur de voyages ou moyen de paiement n'est connecté; aucun argent réel n'est utilisé.

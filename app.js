@@ -99,7 +99,10 @@ function loadGame() {
     parsed.doubles = parsed.doubles || {};
     parsed.owners = parsed.owners || {};
     parsed.buildings = parsed.buildings || {};
+    parsed.mortgages = parsed.mortgages || {};
+    parsed.tradeOffers = Array.isArray(parsed.tradeOffers) ? parsed.tradeOffers : [];
     parsed.boardLog = Array.isArray(parsed.boardLog) ? parsed.boardLog : [];
+    parsed.turnNumber = Number.isSafeInteger(parsed.turnNumber) ? parsed.turnNumber : parsed.boardLog.length;
     return parsed;
   } catch (error) {
     statusMessage.textContent = `Impossible de lire la partie sauvegardée : ${error.message}`;
@@ -275,6 +278,7 @@ function recordTransaction(from, to, amount, description, metadata = {}) {
     metadata,
   };
   state.history.push(transaction);
+  state.updatedAt = transaction.timestamp;
   saveGame();
   return true;
 }
@@ -403,7 +407,9 @@ function renderBankHistory() {
     copy.className = "history-copy";
     const title = document.createElement("p");
     title.className = "history-title";
-    title.textContent = `${playerName(transaction.from)} → ${playerName(transaction.to)}`;
+    title.textContent = transaction.metadata && transaction.metadata.action === "account-transfer"
+      ? `Virement interne · ${playerName(transaction.metadata.playerId)}`
+      : `${playerName(transaction.from)} → ${playerName(transaction.to)}`;
     const description = document.createElement("p");
     description.className = "history-description";
     description.textContent = transaction.description || transaction.time;
@@ -529,7 +535,10 @@ function rollDice() {
     state.positions[player.id] = position;
   }
 
-  if (sentToJail || first !== second) state.activePlayer = (state.activePlayer + 1) % state.players.length;
+  if (sentToJail || first !== second) {
+    state.activePlayer = (state.activePlayer + 1) % state.players.length;
+    state.turnNumber = (Number(state.turnNumber) || 0) + 1;
+  }
   addActivity(`${player.name} lance ${first} et ${second} · ${message}`);
   document.querySelector("#die-one").textContent = String(first);
   document.querySelector("#die-two").textContent = String(second);
@@ -889,9 +898,12 @@ setupForm.addEventListener("submit", (event) => {
     history: [],
     positions: {},
     activePlayer: 0,
+    turnNumber: 0,
     doubles: {},
     owners: {},
     buildings: {},
+    mortgages: {},
+    tradeOffers: [],
     boardLog: [],
   };
   state.players.forEach((player) => { state.positions[player.id] = 0; });
@@ -941,14 +953,43 @@ transactionForm.addEventListener("submit", (event) => {
 document.querySelector("#undo-button").addEventListener("click", () => {
   const transaction = state && state.history.pop();
   if (!transaction) return;
-  state.players.forEach((player) => {
-    if (transaction.changes[player.id]) player.balance -= transaction.changes[player.id];
-  });
-  if (transaction.metadata && transaction.metadata.action === "property-purchase") {
-    delete state.owners[transaction.metadata.propertyId];
-  } else if (transaction.metadata && transaction.metadata.action === "property-build") {
-    state.buildings[transaction.metadata.propertyId] = transaction.metadata.previousBuilding;
+  const metadata = transaction.metadata || {};
+  if (metadata.action === "account-transfer") {
+    const player = playerById(metadata.playerId);
+    const accountFields = { checking: "balance", savings: "savingsBalance", project: "projectBalance" };
+    if (player && accountFields[metadata.fromAccount] && accountFields[metadata.toAccount]) {
+      player[accountFields[metadata.fromAccount]] += transaction.amount;
+      player[accountFields[metadata.toAccount]] -= transaction.amount;
+    }
+  } else {
+    state.players.forEach((player) => {
+      if (transaction.changes[player.id]) player.balance -= transaction.changes[player.id];
+    });
   }
+  if (metadata.action === "property-purchase") {
+    delete state.owners[metadata.propertyId];
+  } else if (metadata.action === "property-build") {
+    state.buildings[metadata.propertyId] = metadata.previousBuilding;
+  } else if (metadata.action === "property-trade") {
+    state.owners[metadata.propertyId] = metadata.previousOwner;
+    const offer = state.tradeOffers.find((item) => item.id === metadata.offerId);
+    if (offer) {
+      offer.status = "En attente";
+      offer.history.push({ status: offer.status, date: new Date().toLocaleString("fr-FR"), note: "Échange annulé" });
+    }
+    const counter = metadata.counterTo
+      ? state.tradeOffers.find((item) => item.id === metadata.counterTo)
+      : null;
+    if (counter) {
+      counter.status = "Contre-offre reçue";
+      counter.history.push({ status: counter.status, date: new Date().toLocaleString("fr-FR"), note: "Échange annulé" });
+    }
+  } else if (metadata.action === "property-mortgage") {
+    delete state.mortgages[metadata.propertyId];
+  } else if (metadata.action === "property-unmortgage") {
+    state.mortgages[metadata.propertyId] = true;
+  }
+  state.updatedAt = Date.now();
   saveGame();
   renderAll();
 });
