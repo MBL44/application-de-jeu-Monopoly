@@ -100,6 +100,7 @@ function loadGame() {
     parsed.owners = parsed.owners || {};
     parsed.buildings = parsed.buildings || {};
     parsed.mortgages = parsed.mortgages || {};
+    parsed.installments = parsed.installments || {};
     parsed.tradeOffers = Array.isArray(parsed.tradeOffers) ? parsed.tradeOffers : [];
     parsed.boardLog = Array.isArray(parsed.boardLog) ? parsed.boardLog : [];
     parsed.turnNumber = Number.isSafeInteger(parsed.turnNumber) ? parsed.turnNumber : parsed.boardLog.length;
@@ -607,9 +608,14 @@ function renderProperties() {
     group.textContent = property.group;
     const name = document.createElement("h3");
     name.textContent = property.name;
+    const installment = state.installments?.[property.id];
     const status = document.createElement("p");
     status.className = `property-status${owner ? " owned" : ""}`;
-    status.textContent = owner ? `Appartient à ${owner.name}` : "Disponible à l'achat";
+    status.textContent = owner
+      ? `Appartient à ${owner.name}`
+      : installment
+        ? `Paiement en cours par ${playerById(installment.playerId)?.name || "un joueur"}`
+        : "Disponible à l'achat";
     const details = document.createElement("div");
     details.className = "property-details";
     const price = document.createElement("span");
@@ -622,8 +628,14 @@ function renderProperties() {
     action.type = "button";
     action.dataset.propertyId = property.id;
     if (!owner) {
-      action.dataset.propertyAction = "buy";
-      action.innerHTML = `Acheter <span>${formatMoney(property.price)}</span>`;
+      if (installment) {
+        action.className = "quiet-button property-action";
+        action.textContent = "Réservée pendant le paiement";
+        action.disabled = true;
+      } else {
+        action.dataset.propertyAction = "buy";
+        action.innerHTML = `Acheter <span>${formatMoney(property.price)}</span>`;
+      }
     } else if (owner.id === activePlayer().id && isStreet(property) && propertyGroupOwned(property) && !building.hotel) {
       const group = PROPERTIES.filter((item) => item.group === property.group);
       const levels = group.map((item) => {
@@ -666,6 +678,11 @@ function purchaseProperty(propertyId) {
   }
   const property = PROPERTIES.find((item) => item.id === propertyId);
   if (!property || state.owners[propertyId]) return;
+  const installment = state.installments?.[propertyId];
+  if (installment) {
+    showStatus(`Cette propriété est réservée à ${playerById(installment.playerId)?.name || "un joueur"} pendant son paiement.`);
+    return;
+  }
   const player = activePlayer();
   if (player.balance < property.price) {
     showStatus(`${player.name} n'a pas assez de fonds de jeu pour cet achat.`);
@@ -830,7 +847,9 @@ function renderPay() {
   payItemSelect.replaceChildren();
   payItemSelect.add(new Option("Choisir un achat fictif", ""));
   PROPERTIES.forEach((property) => {
-    if (!state || !state.owners[property.id]) payItemSelect.add(new Option(`${property.name} · ${formatMoney(property.price)}`, `property:${property.id}`));
+    if (!state || (!state.owners[property.id] && !state.installments?.[property.id])) {
+      payItemSelect.add(new Option(`${property.name} · ${formatMoney(property.price)}`, `property:${property.id}`));
+    }
   });
   TRAVEL_OFFERS.forEach((offer) => payItemSelect.add(new Option(`${offer.title} · ${formatMoney(offer.price)}`, `travel:${offer.id}`)));
   if ([...payItemSelect.options].some((option) => option.value === selectedItem)) payItemSelect.value = selectedItem;
@@ -903,6 +922,7 @@ setupForm.addEventListener("submit", (event) => {
     owners: {},
     buildings: {},
     mortgages: {},
+    installments: {},
     tradeOffers: [],
     boardLog: [],
   };
@@ -988,6 +1008,11 @@ document.querySelector("#undo-button").addEventListener("click", () => {
     delete state.mortgages[metadata.propertyId];
   } else if (metadata.action === "property-unmortgage") {
     state.mortgages[metadata.propertyId] = true;
+  } else if (metadata.action === "property-installment") {
+    if (metadata.previousPlan) state.installments[metadata.propertyId] = metadata.previousPlan;
+    else delete state.installments[metadata.propertyId];
+    if (metadata.previousOwner) state.owners[metadata.propertyId] = metadata.previousOwner;
+    else delete state.owners[metadata.propertyId];
   }
   state.updatedAt = Date.now();
   saveGame();
@@ -1040,8 +1065,8 @@ document.querySelector("#pay-form").addEventListener("submit", (event) => {
     showStatus(`${player.name} n'a pas assez de fonds de jeu pour cet achat.`);
     return;
   }
-  if (item.type === "property" && state.owners[item.id]) {
-    showStatus("Cette propriété n'est plus disponible.");
+  if (item.type === "property" && (state.owners[item.id] || state.installments?.[item.id])) {
+    showStatus("Cette propriété n'est plus disponible pour un paiement comptant.");
     return;
   }
   recordTransaction(player.id, BANK_ID, item.price, `MONOPOLY Pay · ${item.label}`);
