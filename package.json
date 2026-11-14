@@ -1,0 +1,12 @@
+{
+  "name": "application-de-jeu-monopoly",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prototype local des applications MONOPOLY.",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "start:banque": "node scripts/serve.js banque",
+    "start:voyages": "node scripts/serve.js voyages",
+    "start:declaration": "node scripts/serve.js declaration"
+  }
+}

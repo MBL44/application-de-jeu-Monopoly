@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ee">
+    <meta name="description" content="Déposez et suivez des déclarations fictives liées à une partie MONOPOLY.">
+    <title>Déclaration de monopole — MONOPOLY</title>
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="stylesheet" href="../shared/standalone.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">M</span><span class="brand-name">MONOPOLY <span>DÉCLARATION</span></span></a>
+        <nav class="app-nav" aria-label="Applications">
+          <a href="../../index.html#hub">Hub</a><a href="../banque/index.html">Banque</a><a href="../voyages/index.html">Voyages</a>
+        </nav>
+        <div class="demo-pill"><span class="status-dot" aria-hidden="true"></span> Démonstration</div>
+      </header>
+      <main class="standalone-content">
+        <section class="standalone-heading"><div><p class="eyebrow">RÉGULATION DU JEU</p><h1>Une partie <span>équitable.</span></h1><p>Déposez un signalement fictif et retrouvez les dossiers enregistrés sur cet appareil.</p></div><span class="module-stamp">MONOPOLY · DÉCLARATION</span></section>
+        <div class="demo-banner standalone-banner"><span class="banner-icon" aria-hidden="true">i</span><span>Cette application est une simulation de jeu, sans fonction administrative réelle. Les dossiers restent sur cet appareil.</span></div>
+        <div class="standalone-grid">
+          <section class="panel standalone-panel"><p class="eyebrow">NOUVEAU DOSSIER</p><h2>Déclarer une situation</h2>
+            <form id="declaration-form" class="standalone-form">
+              <label class="field-label" for="market">Groupe concerné</label>
+              <select id="market" required><option value="">Choisir un groupe</option><option>Groupe marron</option><option>Groupe bleu clair</option><option>Groupe rose</option><option>Groupe orange</option><option>Groupe rouge</option><option>Groupe jaune</option><option>Groupe vert</option><option>Groupe bleu foncé</option><option>Gares</option><option>Compagnies</option></select>
+              <label class="field-label" for="player">Joueur concerné</label><select id="player" required></select>
+              <label class="field-label" for="details">Description des faits</label><textarea id="details" maxlength="500" rows="5" placeholder="Décrivez brièvement la situation dans le cadre de la partie…" required></textarea>
+              <button class="primary-button" type="submit">Enregistrer le dossier <span aria-hidden="true">→</span></button>
+            </form>
+          </section>
+          <section class="panel standalone-panel"><div class="panel-heading"><div><p class="eyebrow">SUIVI DE LA PARTIE</p><h2>Mes déclarations <span id="case-count" class="count-badge">0</span></h2></div></div><ol id="cases-list" class="standalone-list"></ol><p id="empty-cases" class="standalone-empty">Créez une partie dans MONOPOLY Banque; vos déclarations apparaîtront ici.</p></section>
+        </div>
+        <p id="message" class="standalone-message" role="status" aria-live="polite"></p>
+      </main>
+      <footer class="footer"><span>100 % JEU · 0 % ARGENT RÉEL</span><span>MONOPOLY Déclaration · Dossiers locaux</span></footer>
+    </div>
+  </body>
+</html>
