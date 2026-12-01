@@ -17,7 +17,7 @@ export async function GET() {
   try {
     const rooms = await roomsCollection();
     const available = await rooms.find(
-      { "settings.visibility": "public", status: "waiting" },
+      { "settings.visibility": "public", status: "waiting", lifecycle: { $ne: "archived" } },
       { projection: { _id: 1, code: 1, settings: 1, players: 1, createdAt: 1 } },
     ).sort({ createdAt: 1 }).limit(50).toArray();
     return Response.json({
@@ -59,6 +59,7 @@ export async function POST(request) {
       _id: randomUUID(),
       code,
       status: "waiting",
+      lifecycle: "active",
       hostPlayerId: member.id,
       settings,
       players: [member],
@@ -70,7 +71,7 @@ export async function POST(request) {
       updatedAt: Date.now(),
     };
     await rooms.insertOne(room);
-    const cookie = await createBrowserSession(room._id, member);
+    const cookie = await createBrowserSession(request, room._id, member);
     return Response.json(
       { room: publicRoom(room), playerId: member.id, token, role: "player" },
       { status: 201, headers: { "Set-Cookie": cookie } },

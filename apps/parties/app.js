@@ -50,7 +50,7 @@ function playerName() {
 }
 
 function statusLabel(status) {
-  return status === "waiting" ? "En attente" : status === "running" ? "En cours" : "Terminée";
+  return status === "waiting" ? "En attente" : status === "running" ? "En cours" : status === "paused" ? "Suspendue" : status === "archived" ? "Archivée" : "Terminée";
 }
 
 function modeLabel(mode) {
@@ -87,7 +87,7 @@ function renderRoom(room) {
   document.querySelector("#room-eyebrow").textContent = room.visibility === "public" ? "SALON PUBLIC" : "SALON PRIVÉ";
   document.querySelector("#room-title").textContent = `Partie ${statusLabel(room.status).toLocaleLowerCase("fr-FR")}`;
   document.querySelector("#room-description").textContent =
-    `${modeLabel(room.settings.mode)} · ${new Intl.NumberFormat("fr-FR").format(room.settings.startingBalance)} M au départ · ${room.settings.turnDurationSeconds ? `${room.settings.turnDurationSeconds} s par tour` : "sans minuterie"}`;
+    `${modeLabel(room.settings.mode)} · ${new Intl.NumberFormat("fr-FR").format(room.settings.startingBalance)} M au départ · ${room.settings.turnDurationSeconds ? `${room.settings.turnDurationSeconds} s par tour` : "sans minuterie"} · Instance ${room.gameId.slice(0, 8)}`;
   document.querySelector("#invite-code").textContent = room.code || "—";
   document.querySelector("#room-seat-count").textContent =
     `${room.players.filter((player) => player.role === "player" && !player.abandoned).length + room.settings.aiPlayers}/${room.settings.maxPlayers}`;

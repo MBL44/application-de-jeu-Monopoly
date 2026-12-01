@@ -14,6 +14,7 @@ export async function GET(request) {
     const now = Date.now();
     const expired = await rooms.find({
       status: "running",
+      lifecycle: { $ne: "archived" },
       $or: [
         { gameEndsAt: { $lte: now } },
         { turnDeadlineAt: { $lte: now } },

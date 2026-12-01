@@ -6,7 +6,8 @@ export async function GET(request) {
   try {
     const session = await browserSession(request);
     if (!session) return Response.json({ room: null, playerId: null });
-    const restored = await restoreBrowserSession(request);
+    const gameId = new URL(request.url).searchParams.get("game");
+    const restored = await restoreBrowserSession(request, gameId);
     if (!restored) return Response.json({ room: null, playerId: null });
     return Response.json({
       room: publicRoom(restored.room),

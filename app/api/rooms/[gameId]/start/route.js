@@ -8,7 +8,7 @@ export async function POST(request, { params }) {
     const room = await findRoom(gameId);
     const member = await memberFromRequest(room, request);
     if (member.id !== room.hostPlayerId) fail("Seul l'hôte peut lancer la partie.", 403);
-    if (room.status !== "waiting") fail("Cette partie est déjà lancée.", 409);
+    if (room.status !== "waiting") fail("Cette partie est déjà lancée ou suspendue.", 409);
     const humans = room.players.filter((player) => player.role === "player" && !player.abandoned).length;
     if (humans + room.settings.aiPlayers < 2) fail("Ajoutez au moins un autre joueur ou un pion IA.");
     if (humans + room.settings.aiPlayers > room.settings.maxPlayers) fail("La table dépasse le nombre de places.");
