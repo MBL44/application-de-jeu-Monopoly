@@ -1,8 +1,8 @@
 import {
   apiError,
-  clearedSessionCookie,
   findRoom,
   memberFromRequest,
+  removeBrowserSessionMembership,
   publicRoom,
   roomsCollection,
 } from "../../../../../lib/multiplayer.js";
@@ -20,7 +20,8 @@ export async function POST(request, { params }) {
       const hostPlayerId = member.id === room.hostPlayerId ? players[0]?.id || null : room.hostPlayerId;
       if (!players.length) {
         await rooms.deleteOne({ _id: room._id, status: "waiting", revision: room.revision });
-        return Response.json({ gameId: room._id, deleted: true }, { headers: { "Set-Cookie": clearedSessionCookie() } });
+        await removeBrowserSessionMembership(request, room._id);
+        return Response.json({ gameId: room._id, deleted: true });
       }
       await rooms.updateOne({ _id: room._id, status: "waiting", revision: room.revision }, {
         $set: { players, hostPlayerId, updatedAt: Date.now() },
@@ -51,9 +52,9 @@ export async function POST(request, { params }) {
         $inc: { revision: 1 },
       }, { arrayFilters: [{ "player.id": member.id }] });
     }
+    await removeBrowserSessionMembership(request, room._id);
     return Response.json(
       { room: publicRoom(await findRoom(room._id)) },
-      { headers: { "Set-Cookie": clearedSessionCookie() } },
     );
   } catch (error) {
     return apiError(error);

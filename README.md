@@ -23,9 +23,17 @@ Les autres données sont enregistrées dans le stockage local du navigateur et l
 
 Le dépôt inclut une application Next.js App Router, des routes API serverless pour les salons et parties, une persistance MongoDB Atlas et un cron de maintenance. Démarrez cette version avec `npm run dev` et compilez-la avec `npm run build`. Copiez `.env.example` vers `.env.local` pour le développement; ne renseignez jamais les secrets dans le dépôt.
 
-Configurez dans chaque environnement Vercel `MONGODB_URI`, `MONGODB_DB`, `SESSION_SECRET` (au moins 32 caractères), `SESSION_COOKIE_DOMAIN` (par exemple `.exemple.fr`) et `CRON_SECRET`. Utilisez des identifiants Atlas distincts pour Preview et Production. Les déploiements qui partagent les sessions doivent utiliser le même `SESSION_SECRET` et le même domaine parent. Le cron `/api/cron/maintenance` s'exécute chaque minute.
+Configurez dans chaque environnement Vercel `MONGODB_URI`, `MONGODB_DB`, `SESSION_SECRET` (au moins 32 caractères), `SESSION_COOKIE_DOMAIN` (par exemple `.exemple.fr`), `CRON_SECRET` et `ADMIN_SECRET`. Utilisez des identifiants Atlas distincts pour Preview et Production. Les déploiements qui partagent les sessions doivent utiliser le même `SESSION_SECRET` et le même domaine parent. Le cron `/api/cron/maintenance` s'exécute chaque minute.
 
 La synchronisation serverless utilise des requêtes HTTP de polling plutôt qu'une connexion WebSocket persistante. À ce stade, le dépôt contient la fondation API/Next.js, mais les interfaces historiques ne sont pas encore toutes portées en pages React/Next.js ni isolées dans un projet Vercel par application. Le serveur local et son WebSocket restent disponibles pendant cette migration; ce dépôt n'est donc pas encore le déploiement modulaire final décrit dans le cahier des charges.
+
+## Architecture multi-instances
+
+Chaque partie est identifiée par un `gameId` indépendant. Les salons, états du plateau, titres, enchères, chats et résultats sont stockés sous cet identifiant dans MongoDB; les requêtes de jeu utilisent toujours la même instance. Le navigateur conserve une adhésion distincte par partie, tandis que le patrimoine et les soldes restent propres à l'état de chaque partie.
+
+Les sessions partagées peuvent enregistrer plusieurs adhésions. L'instance courante est conservée séparément pour la reprise, et le passage à une autre partie ne doit jamais réutiliser son état ou son jeton. Les fonctions du cron lisent uniquement les instances `running` dont le tour ou la limite de partie a expiré.
+
+Les instances peuvent être suspendues, relancées, clôturées ou archivées via `POST /api/admin/instances` avec `Authorization: Bearer <ADMIN_SECRET>` (ou `CRON_SECRET` si `ADMIN_SECRET` n'est pas défini). Utilisez le champ `gameId` avec `pause`, `resume`, `close` ou `archive`. `GET /api/admin/instances` retourne la liste limitée à 200 instances et leurs statuts pour la supervision.
 
 ## Applications autonomes
 

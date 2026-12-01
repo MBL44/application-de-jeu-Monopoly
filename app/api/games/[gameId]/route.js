@@ -36,6 +36,7 @@ export async function PATCH(request, { params }) {
     const { gameId } = await params;
     const room = await findRoom(gameId);
     const member = await memberFromRequest(room, request);
+    if (room.lifecycle === "archived") fail("Cette instance est archivée.", 409);
     if (room.status !== "running") fail("Cette partie n'est pas en cours.", 409);
     const body = await request.json();
     const baseRevision = Number(request.headers.get("if-match") || body.baseRevision);
