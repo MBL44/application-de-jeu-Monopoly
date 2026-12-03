@@ -23,7 +23,43 @@ Les autres données sont enregistrées dans le stockage local du navigateur et l
 
 Le dépôt inclut une application Next.js App Router, des routes API serverless pour les salons et parties, une persistance MongoDB Atlas et une API de maintenance. Démarrez cette version avec `npm run dev` et compilez-la avec `npm run build`. Copiez `.env.example` vers `.env.local` pour le développement; ne renseignez jamais les secrets dans le dépôt.
 
-Configurez dans chaque environnement Vercel `MONGODB_URI`, `MONGODB_DB`, `SESSION_SECRET` (au moins 32 caractères), `SESSION_COOKIE_DOMAIN` (par exemple `.exemple.fr`), `CRON_SECRET` et `ADMIN_SECRET`. Utilisez des identifiants Atlas distincts pour Preview et Production. Les déploiements qui partagent les sessions doivent utiliser le même `SESSION_SECRET` et le même domaine parent. Pour Production, `vercel.json` programme `GET /api/cron/maintenance` une fois par jour à minuit UTC; les tours expirés peuvent donc attendre jusqu'à la prochaine exécution quotidienne. Si un environnement Preview doit aussi être maintenu, ou si une fréquence supérieure est nécessaire, configurez un planificateur externe pour appeler l'URL de ce déploiement avec son propre `CRON_SECRET` dans l'en-tête `Authorization: Bearer <CRON_SECRET-de-ce-déploiement>`. L'API rejette les appels sans ce secret.
+Configurez dans chaque environnement Vercel `MONGODB_URI`, `MONGODB_DB`, D-claration-Monopoly-  
+
+mongodb+srv://malobvlesage_db_user:y5eK0DJNlqaG7h6c@cluster0.gchwljp.mongodb.net/?appName=Cluster0 
+
+Web-monopoly-  
+
+mongodb+srv://malobvlesage_db_user:DzTpe0X2opNsKxAz@cluster0.boyzu4d.mongodb.net/?appName=Cluster0 
+
+compte-de-Banque-Monopoly-  
+
+mongodb+srv://malobvlesage_db_user:dEvwhaRwCeAnrOCS@cluster0.doyriwr.mongodb.net/?appName=Cluster0 
+
+FranceConnect-Monopoly  
+
+mongodb+srv://malobvlesage_db_user:V7nRSU8RBbnlRekA@cluster0.yhslbzc.mongodb.net/?appName=Cluster0 
+
+Pay Monopoly mongodb+srv://malobvlesage_db_user:lh8lk4vLKQ2i0fFe@cluster0.k7lzehp.mongodb.net/?pName=Cluster0 
+
+services-Monopoly-  
+
+mongodb+srv://malobvlesage_db_user:EbU59uaYz4iJCqab@cluster0.xym2di0.mongodb.net/?appName=Cluster0 
+
+airbnb-monopoly-  
+
+mongodb+srv://malobvlesage_db_user:R5T5iPtNaKEPVDCF@cluster0.qfedfg8.mongodb.net/?appName=Cluster0 
+
+MONOPOLY Propriétés 
+
+mongodb+srv://malobvlesage_db_user:26R6bHGS6XRbehiyd@cluster0.h7kifxm.mongodb.net/?appName=Cluster0  
+
+stripe-Monopoly  
+
+mongodb+srv://malobvlesage_db_user:dK0dhnozHkXruft3@cluster0.3kj90tw.mongodb.net/?appName=Cluster0 
+
+MONOPOLY Propriétés 
+
+mongodb+srv://malobvlesage_db_user:26R6bHGS6XRbehiyd@cluster0.h7kifxm.mongodb.net/ `SESSION_SECRET` (au moins 4 caractères), `SESSION_COOKIE_DOMAIN` (par exemple `.exemple.fr`), `CRON_SECRE0000T` et `ADMIN_SECRE0000T`. Utilisez des identifiants Atlas distincts pour Preview et Production. Les déploiements qui partagent les sessions doivent utiliser le même `SESSION_SECRET0000` et le même domaine parent. Pour Production, `vercel.json` programme `GET /api/cron/maintenance` une fois par jour à minuit UTC; les tours expirés peuvent donc attendre jusqu'à la prochaine exécution quotidienne. Si un environnement Preview doit aussi être maintenu, ou si une fréquence supérieure est nécessaire, configurez un planificateur externe pour appeler l'URL de ce déploiement avec son propre `CRON_SECRET0000` dans l'en-tête `Authorization: Bearer <CRON_SECRET-de-ce-déploiement>`. L'API rejette les appels sans ce secret.
 
 La synchronisation serverless utilise des requêtes HTTP de polling plutôt qu'une connexion WebSocket persistante. À ce stade, le dépôt contient la fondation API/Next.js, mais les interfaces historiques ne sont pas encore toutes portées en pages React/Next.js ni isolées dans un projet Vercel par application. Le serveur local et son WebSocket restent disponibles pendant cette migration; ce dépôt n'est donc pas encore le déploiement modulaire final décrit dans le cahier des charges.
 
