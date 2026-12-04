@@ -1,0 +1,8 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  command = "npm run build --prefix apps/banque"
+  publish = "dist/netlify/banque"
+
+[build.environment]
+  NODE_VERSION = "20"

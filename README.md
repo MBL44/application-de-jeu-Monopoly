@@ -23,11 +23,13 @@ Les autres données sont enregistrées dans le stockage local du navigateur et l
 
 Le dépôt inclut une application Next.js App Router, des routes API serverless pour les salons et parties, une persistance MongoDB Atlas et une API de maintenance. Démarrez cette version avec `npm run dev` et compilez-la avec `npm run build`. Copiez `.env.example` vers `.env.local` pour le développement; ne renseignez jamais les secrets dans le dépôt.
 
-Dans Netlify, configurez les variables d'environnement du site `MONGODB_URI`, `MONGODB_DB`, `SESSION_SECRET`, `SESSION_COOKIE_DOMAIN`, `CRON_SECRET` et `ADMIN_SECRET`. Utilisez des identifiants Atlas distincts pour les environnements de prévisualisation et de production. Les déploiements qui partagent les sessions doivent utiliser le même `SESSION_SECRET` et le même domaine parent.
+Configurez dans chaque environnement Netlify les variables `MONGODB_URI`, `MONGODB_DB`, `SESSION_SECRET`, `SESSION_COOKIE_DOMAIN`, `CRON_SECRET` et `ADMIN_SECRET`. Utilisez des identifiants Atlas distincts pour les environnements Preview et Production. Les déploiements qui partagent les sessions doivent utiliser le même `SESSION_SECRET` et le même domaine parent.
 
-La maintenance doit être planifiée depuis Netlify en appelant `GET /api/cron/maintenance` avec l'en-tête `Authorization: Bearer <CRON_SECRET>`, ou depuis un planificateur externe équivalent. L'API rejette les appels sans ce secret.
+Pour Production, configurez une tâche planifiée Netlify ou un planificateur externe pour appeler `GET /api/cron/maintenance` une fois par jour à minuit UTC. Fournissez la valeur de ce déploiement dans l'en-tête `Authorization: Bearer <CRON_SECRET>`. L'API rejette les appels sans ce secret. Les tours expirés peuvent attendre jusqu'à la prochaine exécution planifiée.
 
-La synchronisation serverless utilise des requêtes HTTP de polling plutôt qu'une connexion WebSocket persistante. À ce stade, le dépôt contient la fondation API/Next.js, mais les interfaces historiques ne sont pas encore toutes portées en pages React/Next.js ni isolées dans un projet Netlify par application. Le serveur local et son WebSocket restent disponibles pendant cette migration; ce dépôt n'est donc pas encore le déploiement modulaire final décrit dans le cahier des charges.
+La synchronisation serverless utilise des requêtes HTTP de polling plutôt qu'une connexion WebSocket persistante. Les applications Banque, Déclaration et Parties disposent chacune d'une configuration Netlify dans leur sous-dossier. Pour chaque site, gardez le répertoire de base à la racine du dépôt et définissez son répertoire de package sur `apps/banque`, `apps/declaration` ou `apps/parties`; la configuration du package choisit la commande de build et le dossier publié. Les URL publiques `NEXT_PUBLIC_*_URL` doivent être définies dans l'environnement de build de chaque site.
+
+Le site Parties est un client statique qui relaie ses requêtes `/api/*` vers le backend Netlify indiqué par `NEXT_PUBLIC_PARTIES_API_URL`. Définissez cette variable avec l'URL HTTPS racine du site hébergeant les routes API avant son build. Ce proxy permet au navigateur d'appeler l'API sur la même origine que le client.
 
 ## Architecture multi-instances
 

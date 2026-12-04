@@ -196,7 +196,11 @@ function scheduleOpenGame() {
   if (redirecting) return;
   redirecting = true;
   setTimeout(() => {
-    location.href = `../../index.html?game=${encodeURIComponent(currentRoom.gameId)}#board`;
+    const hubUrl = window.MONOPOLY_URLS?.hub || "../../index.html";
+    const target = new URL(hubUrl, location.href);
+    target.searchParams.set("game", currentRoom.gameId);
+    target.hash = "board";
+    location.href = target.href;
   }, 350);
 }
 

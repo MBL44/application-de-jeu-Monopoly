@@ -1,0 +1,7 @@
+{
+  "name": "monopoly-declaration-netlify",
+  "private": true,
+  "scripts": {
+    "build": "node ../../scripts/build-netlify-app.js declaration"
+  }
+}
