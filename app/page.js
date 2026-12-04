@@ -12,7 +12,7 @@ export default function Home() {
     <main style={{ maxWidth: 760, margin: "10vh auto", padding: 24, fontFamily: "Arial, sans-serif", color: "#28352d" }}>
       <p style={{ color: "#648072", letterSpacing: ".12em", fontSize: 12 }}>JEU DE SOCIÉTÉ · ÉCOSYSTÈME MODULAIRE</p>
       <h1>MONOPOLY</h1>
-      <p>Les applications sont déployées séparément. Configurez les URL publiques dans les variables d’environnement Vercel.</p>
+      <p>Les applications sont déployées séparément. Configurez les URL publiques dans les variables d’environnement Netlify.</p>
       <ul style={{ display: "grid", gap: 12, paddingLeft: 20 }}>
         {applications.map(([name, key]) => {
           const href = process.env[key];
