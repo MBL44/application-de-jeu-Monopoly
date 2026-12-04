@@ -1,0 +1,7 @@
+{
+  "name": "monopoly-banque-netlify",
+  "private": true,
+  "scripts": {
+    "build": "node ../../scripts/build-netlify-app.js banque"
+  }
+}
