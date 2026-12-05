@@ -943,7 +943,305 @@ function updatePayTotal() {
 function renderAdmin() {
   document.querySelector("#admin-player-count").textContent = state ? String(state.players.length) : "0";
   document.querySelector("#admin-transaction-count").textContent = state ? String(state.history.length) : "0";
+  document.querySelector("#admin-case-count").textContent = String(declarationCases.length);
+  renderAdminDashboard();
+  renderAdminPlayers();
+  renderAdminGames();
+  renderAdminSettings();
+  renderAdminApps();
 }
+
+const ADMIN_SETTINGS_KEY = "citadelle-admin-settings-v1";
+const ADMIN_APPS_KEY = "citadelle-admin-apps-v1";
+
+function loadAdminSettings() {
+  try {
+    return { maintenance: false, notifications: true, spectator: false, ...JSON.parse(localStorage.getItem(ADMIN_SETTINGS_KEY) || "{}") };
+  } catch {
+    return { maintenance: false, notifications: true, spectator: false };
+  }
+}
+
+function saveAdminSettings(settings) {
+  localStorage.setItem(ADMIN_SETTINGS_KEY, JSON.stringify(settings));
+}
+
+function loadAdminApps() {
+  try {
+    return JSON.parse(localStorage.getItem(ADMIN_APPS_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function renderAdminDashboard() {
+  const serviceList = document.querySelector("#admin-service-list");
+  serviceList.replaceChildren();
+  [
+    ["Hub CITADELLE", "Interface principale", true],
+    ["Banque & plateau", "Modules de jeu", true],
+    ["Voyages & Pay", "Services simulés", true],
+    ["Parties multijoueur", "Synchronisation configurée", Boolean(state?.gameId)],
+  ].forEach(([name, detail, active]) => {
+    const row = document.createElement("div");
+    row.className = "service-row";
+    const indicator = document.createElement("span");
+    indicator.className = "service-indicator";
+    if (!active) indicator.style.background = "#c8b994";
+    const title = document.createElement("strong");
+    title.textContent = name;
+    const description = document.createElement("span");
+    description.textContent = active ? detail : "Disponible hors ligne";
+    row.append(indicator, title, description);
+    serviceList.append(row);
+  });
+
+  const activity = state?.history?.slice(-5).reverse() || [];
+  const activityList = document.querySelector("#admin-activity-list");
+  activityList.replaceChildren();
+  if (!activity.length) {
+    const item = document.createElement("li");
+    item.innerHTML = '<span class="activity-symbol">i</span><span class="activity-copy"><strong>Aucune activité</strong><span>Les opérations apparaîtront ici.</span></span>';
+    activityList.append(item);
+  } else {
+    activity.forEach((entry) => {
+      const item = document.createElement("li");
+      const symbol = document.createElement("span");
+      symbol.className = "activity-symbol";
+      symbol.textContent = "↗";
+      const copy = document.createElement("span");
+      copy.className = "activity-copy";
+      const title = document.createElement("strong");
+      title.textContent = entry.description || "Opération fictive";
+      const detail = document.createElement("span");
+      detail.textContent = `${entry.payerName || "Banque"} → ${entry.receiverName || "Joueur"} · ${formatMoney(entry.amount || 0)}`;
+      copy.append(title, detail);
+      item.append(symbol, copy);
+      activityList.append(item);
+    });
+  }
+}
+
+function renderAdminPlayers() {
+  const list = document.querySelector("#admin-player-list");
+  const empty = document.querySelector("#admin-empty-player");
+  list.replaceChildren();
+  if (!state?.players?.length) {
+    empty.hidden = false;
+    return;
+  }
+  empty.hidden = true;
+  state.players.forEach((player, index) => {
+    const row = document.createElement("tr");
+    const playerCell = document.createElement("td");
+    const identity = document.createElement("div");
+    identity.className = "admin-player-cell";
+    const avatar = document.createElement("span");
+    avatar.className = "player-avatar";
+    avatar.textContent = player.name.slice(0, 1).toLocaleUpperCase("fr-FR");
+    const name = document.createElement("strong");
+    name.textContent = player.name;
+    identity.append(avatar, name);
+    playerCell.append(identity);
+
+    const status = document.createElement("td");
+    status.innerHTML = '<span class="admin-status">Actif</span>';
+    const balance = document.createElement("td");
+    balance.textContent = formatMoney(player.balance);
+    const position = document.createElement("td");
+    position.textContent = `Case ${(state.positions?.[player.id] || 0) + 1}`;
+    const action = document.createElement("td");
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "admin-table-action danger";
+    remove.textContent = "Retirer";
+    remove.dataset.adminRemovePlayer = player.id;
+    action.append(remove);
+    row.append(playerCell, status, balance, position, action);
+    list.append(row);
+  });
+}
+
+function renderAdminGames() {
+  const list = document.querySelector("#admin-game-list");
+  list.replaceChildren();
+  if (!state) {
+    const empty = document.createElement("p");
+    empty.className = "admin-empty";
+    empty.textContent = "Aucune partie active.";
+    list.append(empty);
+    return;
+  }
+
+  const card = document.createElement("article");
+  card.className = "admin-game-card";
+  card.innerHTML = '<div class="game-state-icon">♟</div>';
+  const identity = document.createElement("div");
+  identity.innerHTML = "<strong>Partie locale CITADELLE</strong>";
+  const code = document.createElement("small");
+  code.textContent = state.gameId ? `Instance ${state.gameId.slice(0, 8)}` : "Instance locale";
+  identity.append(code);
+  const playerCount = document.createElement("div");
+  playerCount.innerHTML = `<strong>${state.players.length}</strong><small>joueurs</small>`;
+  const turn = document.createElement("div");
+  turn.innerHTML = `<strong>Tour ${(state.turnNumber || 0) + 1}</strong><small>${state.status || "active"}</small>`;
+  const operations = document.createElement("div");
+  operations.innerHTML = `<strong>${state.history.length}</strong><small>opérations</small>`;
+  const actions = document.createElement("div");
+  actions.className = "admin-game-actions";
+  const open = document.createElement("button");
+  open.type = "button";
+  open.className = "admin-table-action";
+  open.dataset.view = "bank";
+  open.textContent = "Ouvrir";
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "admin-table-action danger";
+  close.textContent = "Clôturer";
+  close.dataset.adminCloseGame = "true";
+  actions.append(open, close);
+  card.append(identity, playerCount, turn, operations, actions);
+  list.prepend(card);
+}
+
+function renderAdminSettings() {
+  const settings = loadAdminSettings();
+  document.querySelector("#admin-setting-maintenance").checked = settings.maintenance;
+  document.querySelector("#admin-setting-notifications").checked = settings.notifications;
+  document.querySelector("#admin-setting-spectator").checked = settings.spectator;
+  document.querySelector("#admin-storage-game").textContent = state ? (state.gameId ? state.gameId.slice(0, 8) : "Locale") : "Aucune";
+  document.querySelector("#admin-storage-cases").textContent = String(declarationCases.length);
+  document.querySelector("#admin-storage-history").textContent = `${state?.history?.length || 0} opérations`;
+}
+
+function renderAdminApps() {
+  const enabled = loadAdminApps();
+  const apps = [
+    ["♟", "Hub CITADELLE", "Accueil et navigation", "hub"],
+    ["M", "Banque", "Comptes et transactions", "banque"],
+    ["♟", "Plateau", "Déplacements et tours", "plateau"],
+    ["⌂", "Propriétés", "Patrimoine immobilier", "proprietes"],
+    ["✦", "Voyages", "Catalogue de séjours", "voyages"],
+    ["⚖", "Déclaration", "Dossiers de réglementation", "declaration"],
+    ["↗", "CITADELLE Pay", "Paiements simulés", "pay"],
+  ];
+  const list = document.querySelector("#admin-app-list");
+  list.replaceChildren();
+  apps.forEach(([icon, name, detail, id]) => {
+    const row = document.createElement("article");
+    row.className = "admin-app-row";
+    const isEnabled = enabled[id] !== false;
+    row.innerHTML = `<span class="admin-app-icon">${icon}</span><div><strong>${name}</strong><br><small>${detail}</small></div><span class="admin-app-status">${isEnabled ? "● Actif" : "○ Désactivé"}</span>`;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "admin-table-action";
+    button.textContent = isEnabled ? "Désactiver" : "Activer";
+    button.dataset.adminApp = id;
+    row.append(button);
+    list.append(row);
+  });
+}
+
+document.querySelectorAll("[data-admin-tab]").forEach((button) => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("[data-admin-tab]").forEach((tab) => tab.classList.toggle("active", tab === button));
+    document.querySelectorAll("[data-admin-panel]").forEach((panel) => {
+      panel.hidden = panel.dataset.adminPanel !== button.dataset.adminTab;
+    });
+  });
+});
+
+document.querySelector("#admin-add-player").addEventListener("click", () => {
+  if (!state) {
+    showStatus("Lancez une partie dans la Banque avant d'ajouter un joueur.");
+    navigateTo("bank");
+    return;
+  }
+  if (state.players.length >= MAX_PLAYERS) {
+    showStatus(`Une partie ne peut pas dépasser ${MAX_PLAYERS} joueurs.`);
+    return;
+  }
+  const name = window.prompt("Nom du nouveau joueur");
+  if (!name?.trim()) return;
+  const cleanName = name.trim();
+  if (state.players.some((player) => player.name.toLocaleLowerCase("fr-FR") === cleanName.toLocaleLowerCase("fr-FR"))) {
+    showStatus("Ce nom de joueur existe déjà.");
+    return;
+  }
+  const id = `player-${Date.now().toString(36)}`;
+  state.players.push({ id, name: cleanName, balance: state.startingBalance || 1500 });
+  state.positions[id] = 0;
+  saveGame();
+  renderAll();
+  showStatus(`${cleanName} a été ajouté à la partie.`);
+});
+
+document.addEventListener("click", (event) => {
+  const removeButton = event.target.closest("[data-admin-remove-player]");
+  if (removeButton) {
+    if (!state || state.players.length <= 2) {
+      showStatus("Une partie doit conserver au moins deux joueurs.");
+      return;
+    }
+    const playerId = removeButton.dataset.adminRemovePlayer;
+    const player = state.players.find((item) => item.id === playerId);
+    if (!player || !window.confirm(`Retirer ${player.name} de la partie ?`)) return;
+    state.players = state.players.filter((item) => item.id !== playerId);
+    delete state.positions[playerId];
+    if (state.activePlayer >= state.players.length) state.activePlayer = 0;
+    saveGame();
+    renderAll();
+    showStatus(`${player.name} a été retiré de la partie.`);
+  }
+
+  const closeButton = event.target.closest("[data-admin-close-game]");
+  if (closeButton) {
+    if (!state || !window.confirm("Clôturer la partie locale ?")) return;
+    state.status = "finished";
+    state.finishedAt = Date.now();
+    saveGame();
+    renderAll();
+    showStatus("La partie a été clôturée.");
+  }
+
+  const appButton = event.target.closest("[data-admin-app]");
+  if (appButton) {
+    const apps = loadAdminApps();
+    const id = appButton.dataset.adminApp;
+    apps[id] = apps[id] === false ? true : false;
+    localStorage.setItem(ADMIN_APPS_KEY, JSON.stringify(apps));
+    renderAdminApps();
+  }
+});
+
+document.querySelector("#admin-new-game").addEventListener("click", () => {
+  navigateTo("bank");
+  window.location.hash = "bank";
+});
+
+document.querySelector("#admin-save-settings").addEventListener("click", () => {
+  saveAdminSettings({
+    maintenance: document.querySelector("#admin-setting-maintenance").checked,
+    notifications: document.querySelector("#admin-setting-notifications").checked,
+    spectator: document.querySelector("#admin-setting-spectator").checked,
+  });
+  showStatus("Les paramètres administrateur ont été enregistrés.");
+});
+
+document.querySelector("#admin-reset-data").addEventListener("click", () => {
+  if (!window.confirm("Réinitialiser les données locales de la partie et des dossiers ?")) return;
+  localStorage.removeItem(getGameStorageKey(STORAGE_KEY, getActiveGameId()));
+  localStorage.removeItem(getGameStorageKey(CASES_STORAGE_KEY));
+  localStorage.removeItem(ADMIN_SETTINGS_KEY);
+  localStorage.removeItem(ADMIN_APPS_KEY);
+  state = null;
+  declarationCases = [];
+  setupPlayers.replaceChildren();
+  makeSetupPlayer("Joueur 1", false);
+  makeSetupPlayer("Joueur 2", false);
+  renderAll();
+  showStatus("Les données locales ont été réinitialisées.");
+});
 
 document.addEventListener("click", (event) => {
   const target = event.target.closest("[data-view]");
