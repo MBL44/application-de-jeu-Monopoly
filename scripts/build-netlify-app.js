@@ -44,10 +44,10 @@ function copyDirectory(source, destination, excludedFiles = new Set()) {
 }
 
 function createUrlConfig(urls) {
-  return `window.MONOPOLY_URLS = ${JSON.stringify(urls)};
+  return `window.CITADELLE_URLS = ${JSON.stringify(urls)};
 document.addEventListener("DOMContentLoaded", () => {
-  document.querySelectorAll("[data-monopoly-url]").forEach((link) => {
-    const destination = window.MONOPOLY_URLS[link.dataset.monopolyUrl];
+  document.querySelectorAll("[data-citadelle-url]").forEach((link) => {
+    const destination = window.CITADELLE_URLS[link.dataset.citadelleUrl];
     if (!destination) return;
     const target = new URL(destination);
     const localLink = new URL(link.getAttribute("href"), window.location.href);

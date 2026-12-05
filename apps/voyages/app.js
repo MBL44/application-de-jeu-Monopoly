@@ -17,7 +17,7 @@ const TRAVEL_OFFERS = [
   { id: "train-lyon", title: "Cap sur Lyon", place: "Lyon, France", nights: 1, price: 120, tag: "Escale en train" },
   { id: "weekend-cote", title: "Week-end en bord de mer", place: "Côte d'Azur, France", nights: 3, price: 260, tag: "Coup de cœur" },
 ];
-const TRAVEL_BOOKINGS_KEY = "monopoly-travel-bookings-v1";
+const TRAVEL_BOOKINGS_KEY = "citadelle-travel-bookings-v1";
 const message = document.querySelector("#message");
 let game = null;
 let bookings = [];
@@ -517,7 +517,7 @@ function renderAll() {
   const selectedTraveler = traveler.value;
   traveler.replaceChildren();
   if (!game) {
-    traveler.add(new Option("Créez une partie dans MONOPOLY Banque", ""));
+    traveler.add(new Option("Créez une partie dans CITADELLE Banque", ""));
     traveler.disabled = true;
   } else {
     const sessionPlayer = game.gameId ? currentPlayerId(game.gameId) : null;

@@ -11,7 +11,7 @@ import {
 } from "./events-bus.js";
 
 export const STORAGE_KEY = GAME_STORAGE_KEY;
-export const TRAVEL_BOOKINGS_KEY = "monopoly-travel-bookings-v1";
+export const TRAVEL_BOOKINGS_KEY = "citadelle-travel-bookings-v1";
 export const BANK_ID = "bank";
 export const MAX_AMOUNT = 999999999;
 

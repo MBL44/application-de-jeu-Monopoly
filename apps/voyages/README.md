@@ -1,6 +1,6 @@
-# MONOPOLY Voyages
+# CITADELLE Voyages
 
-Catalogue d'escapades fictives connecté aux comptes locaux de MONOPOLY Banque.
+Catalogue d'escapades fictives connecté aux comptes locaux de CITADELLE Banque.
 
 ## Démarrer
 
@@ -10,7 +10,7 @@ Depuis la racine du dépôt :
 npm run start:voyages
 ```
 
-Ouvrez l'adresse affichée. Créez d'abord une partie dans MONOPOLY Banque pour sélectionner un joueur et réserver.
+Ouvrez l'adresse affichée. Créez d'abord une partie dans CITADELLE Banque pour sélectionner un joueur et réserver.
 
 ## Fonctionnalités
 

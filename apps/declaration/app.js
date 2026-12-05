@@ -7,8 +7,8 @@ import {
   restoreLastGame,
 } from "../shared/game-state.js";
 
-const CASES_KEY = "monopoly-authority-cases-v1";
-const DRAFT_KEY = "monopoly-authority-draft-v1";
+const CASES_KEY = "citadelle-authority-cases-v1";
+const DRAFT_KEY = "citadelle-authority-draft-v1";
 const STATUS_IN_REVIEW = "En cours de traitement";
 const STATUS_MORE_INFO = "À compléter";
 const STATUS_COMPLETE = "Traitement terminé";
