@@ -3,5 +3,8 @@
 node_modules/
 dist/
 .netlify/
+public/apps/
+public/index.html
+public/styles.css
 .env.local
 .env.*.local

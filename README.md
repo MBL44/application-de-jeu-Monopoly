@@ -23,6 +23,8 @@ Les autres données sont enregistrées dans le stockage local du navigateur et l
 
 Le dépôt inclut une application Next.js App Router, des routes API serverless pour les salons et parties, une persistance MongoDB Atlas et une API de maintenance. Démarrez cette version avec `npm run dev` et compilez-la avec `npm run build`. Copiez `.env.example` vers `.env.local` pour le développement; ne renseignez jamais les secrets dans le dépôt.
 
+Le site racine Netlify réunit le Hub et les applications Banque, Voyages, Déclaration, Pay et Parties sur un même domaine. Elles sont accessibles respectivement sous `/apps/banque/index.html`, `/apps/voyages/index.html`, `/apps/declaration/index.html`, `/apps/pay/index.html` et `/apps/parties/index.html`; le build les prépare automatiquement avant Next.js. Les API Parties utilisent les routes `/api/*` du même site. Les sites autonomes décrits ci-dessous restent disponibles si vous souhaitez les déployer séparément.
+
 Configurez dans chaque environnement Netlify les variables `MONGODB_URI`, `MONGODB_DB`, `SESSION_SECRET`, `SESSION_COOKIE_DOMAIN`, `CRON_SECRET` et `ADMIN_SECRET`. Utilisez des identifiants Atlas distincts pour les environnements Preview et Production. Les déploiements qui partagent les sessions doivent utiliser le même `SESSION_SECRET` et le même domaine parent.
 
 Pour Production, configurez une tâche planifiée Netlify ou un planificateur externe pour appeler `GET /api/cron/maintenance` une fois par jour à minuit UTC. Fournissez la valeur de ce déploiement dans l'en-tête `Authorization: Bearer <CRON_SECRET>`. L'API rejette les appels sans ce secret. Les tours expirés peuvent attendre jusqu'à la prochaine exécution planifiée.
