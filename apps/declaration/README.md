@@ -1,6 +1,6 @@
-# Déclaration de monopole
+# Déclaration de propriété
 
-Application locale de signalement et de suivi de situations fictives dans une partie MONOPOLY.
+Application locale de signalement et de suivi de situations fictives dans une partie CITADELLE.
 
 ## Démarrer
 
@@ -10,7 +10,7 @@ Depuis la racine du dépôt :
 npm run start:declaration
 ```
 
-Ouvrez l'adresse affichée. Créez d'abord une partie dans MONOPOLY Banque pour choisir un joueur concerné.
+Ouvrez l'adresse affichée. Créez d'abord une partie dans CITADELLE Banque pour choisir un joueur concerné.
 
 ## Fonctionnalités
 

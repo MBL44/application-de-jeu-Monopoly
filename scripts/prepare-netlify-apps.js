@@ -48,7 +48,7 @@ function main() {
   );
   fs.writeFileSync(
     path.join(appsDirectory, "shared", "config.js"),
-    `window.MONOPOLY_URLS = ${JSON.stringify({
+    `window.CITADELLE_URLS = ${JSON.stringify({
       hub: "/index.html#hub",
       banque: "/apps/banque/index.html",
       voyages: "/apps/voyages/index.html",

@@ -196,7 +196,7 @@ function scheduleOpenGame() {
   if (redirecting) return;
   redirecting = true;
   setTimeout(() => {
-    const hubUrl = window.MONOPOLY_URLS?.hub || "../../index.html";
+    const hubUrl = window.CITADELLE_URLS?.hub || "../../index.html";
     const target = new URL(hubUrl, location.href);
     target.searchParams.set("game", currentRoom.gameId);
     target.hash = "board";

@@ -1,10 +1,10 @@
-export const ACTIVE_GAME_ID_KEY = "monopoly-active-game-v1";
-export const SPECTATOR_GAME_ID_KEY = "monopoly-spectator-game-v1";
-export const MULTIPLAYER_PROFILE_KEY = "monopoly-multiplayer-profile-v1";
-export const GAME_STORAGE_KEY = "monopoly-bank-game-v1";
+export const ACTIVE_GAME_ID_KEY = "citadelle-active-game-v1";
+export const SPECTATOR_GAME_ID_KEY = "citadelle-spectator-game-v1";
+export const MULTIPLAYER_PROFILE_KEY = "citadelle-multiplayer-profile-v1";
+export const GAME_STORAGE_KEY = "citadelle-bank-game-v1";
 
-const SESSION_PREFIX = "monopoly-multiplayer-session-v1:";
-const SPECTATOR_CODE_PREFIX = "monopoly-spectator-code-v1:";
+const SESSION_PREFIX = "citadelle-multiplayer-session-v1:";
+const SPECTATOR_CODE_PREFIX = "citadelle-spectator-code-v1:";
 
 function scopedKey(baseKey, gameId = getActiveGameId()) {
   return gameId ? `${baseKey}:${gameId}` : baseKey;
@@ -81,7 +81,7 @@ export function isSpectatorGame(gameId = getActiveGameId()) {
 class EventBusClient {
   constructor() {
     this.serverless = Boolean(
-      window.MONOPOLY_API_MODE === "polling" ||
+      window.CITADELLE_API_MODE === "polling" ||
       (location.port !== "4173" && location.port !== "4174"),
     );
     this.socket = null;
@@ -116,7 +116,7 @@ class EventBusClient {
         console.error(`EventsBus handler failed for ${type}:`, error);
       }
     });
-    window.dispatchEvent(new CustomEvent(`monopoly:${type}`, { detail: payload }));
+    window.dispatchEvent(new CustomEvent(`citadelle:${type}`, { detail: payload }));
   }
 
   connect() {
@@ -391,7 +391,7 @@ class EventBusClient {
     const session = this.gameContext && getMultiplayerSession(this.gameContext.gameId);
     if (document.hidden && session?.playerId === notification.playerId && "Notification" in window &&
         Notification.permission === "granted") {
-      new Notification("MONOPOLY · À toi de jouer", { body: notification.message });
+      new Notification("CITADELLE · À toi de jouer", { body: notification.message });
     }
   }
 

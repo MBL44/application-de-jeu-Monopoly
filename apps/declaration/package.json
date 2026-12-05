@@ -1,5 +1,5 @@
 {
-  "name": "monopoly-declaration-netlify",
+  "name": "citadelle-declaration-netlify",
   "private": true,
   "scripts": {
     "build": "node ../../scripts/build-netlify-app.js declaration"

@@ -4,17 +4,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f4ee">
-    <meta name="description" content="Le Hub des applications de votre partie de Monopoly.">
-    <title>MONOPOLY — Hub des applications</title>
+    <meta name="description" content="Le Hub des applications de votre partie de Citadelle.">
+    <title>CITADELLE — Hub des applications</title>
     <link rel="stylesheet" href="styles.css">
     <script type="module" src="app.js"></script>
   </head>
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <a class="brand" href="#hub" data-view="hub" aria-label="Hub MONOPOLY, accueil">
-          <span class="brand-mark" aria-hidden="true">M</span>
-          <span class="brand-name">MONOPOLY <span>HUB</span></span>
+        <a class="brand" href="#hub" data-view="hub" aria-label="Hub CITADELLE, accueil">
+          <span class="brand-mark" aria-hidden="true">C</span>
+          <span class="brand-name">CITADELLE <span>HUB</span></span>
         </a>
         <nav class="app-nav" aria-label="Applications">
           <button type="button" data-view="hub">Hub</button>
@@ -23,7 +23,7 @@
           <button type="button" data-view="properties">Propriétés</button>
           <button type="button" data-view="travel">Voyages</button>
           <button type="button" data-view="authority">Autorité</button>
-          <button type="button" data-view="pay">MONOPOLY Pay</button>
+          <button type="button" data-view="pay">CITADELLE Pay</button>
           <button type="button" data-view="admin">Admin</button>
           <a href="apps/parties/index.html">Multijoueur</a>
         </nav>
@@ -57,8 +57,8 @@
             <span>Applications autonomes</span>
             <a href="apps/banque/index.html">Banque <span aria-hidden="true">↗</span></a>
             <a href="apps/voyages/index.html">Voyages <span aria-hidden="true">↗</span></a>
-            <a href="apps/declaration/index.html">Déclaration de monopole <span aria-hidden="true">↗</span></a>
-            <a href="apps/pay/index.html">MONOPOLY Pay <span aria-hidden="true">↗</span></a>
+            <a href="apps/declaration/index.html">Déclaration de propriété <span aria-hidden="true">↗</span></a>
+            <a href="apps/pay/index.html">CITADELLE Pay <span aria-hidden="true">↗</span></a>
             <a href="apps/parties/index.html">Parties multijoueur <span aria-hidden="true">↗</span></a>
           </nav>
 
@@ -69,7 +69,7 @@
           <div class="app-grid">
             <button class="app-card app-card-featured" type="button" data-view="board">
               <span class="app-icon icon-board" aria-hidden="true">♟</span><span class="app-card-label">JEU DE PLATEAU</span>
-              <strong>MONOPOLY</strong><span>Le plateau, vos déplacements et la partie en cours.</span><span class="card-arrow" aria-hidden="true">↗</span>
+              <strong>CITADELLE</strong><span>Le plateau, vos déplacements et la partie en cours.</span><span class="card-arrow" aria-hidden="true">↗</span>
             </button>
             <button class="app-card" type="button" data-view="bank">
               <span class="app-icon icon-bank" aria-hidden="true">M</span><span class="app-card-label">COMPTES & OPÉRATIONS</span>
@@ -85,11 +85,11 @@
             </button>
             <button class="app-card" type="button" data-view="authority">
               <span class="app-icon icon-authority" aria-hidden="true">⚖</span><span class="app-card-label">RÉGULATION DU JEU</span>
-              <strong>Déclaration de monopole</strong><span>Signalez une situation et suivez votre dossier.</span><span class="card-arrow" aria-hidden="true">↗</span>
+              <strong>Déclaration de propriété</strong><span>Signalez une situation et suivez votre dossier.</span><span class="card-arrow" aria-hidden="true">↗</span>
             </button>
             <button class="app-card" type="button" data-view="pay">
               <span class="app-icon icon-pay" aria-hidden="true">↗</span><span class="app-card-label">ACHATS DU JEU</span>
-              <strong>MONOPOLY Pay</strong><span>Réglez un achat de propriété dans un parcours simulé.</span><span class="card-arrow" aria-hidden="true">↗</span>
+              <strong>CITADELLE Pay</strong><span>Réglez un achat de propriété dans un parcours simulé.</span><span class="card-arrow" aria-hidden="true">↗</span>
             </button>
             <button class="app-card" type="button" data-view="admin">
               <span class="app-icon icon-admin" aria-hidden="true">▦</span><span class="app-card-label">VUE DE DÉMONSTRATION</span>
@@ -113,8 +113,8 @@
         </section>
 
         <section id="view-board" class="view module-view" data-view="board" hidden>
-          <div class="module-heading"><div><p class="eyebrow">JEU DE PLATEAU</p><h1>La partie <span>en mouvement.</span></h1><p>Suivez les déplacements de votre table et gardez un œil sur le prochain tour.</p></div><span class="module-stamp">MONOPOLY · PLATEAU</span></div>
-          <div id="board-empty" class="empty-state panel" hidden><span class="empty-icon" aria-hidden="true">♟</span><h2>Votre plateau vous attend.</h2><p>Créez une partie dans MONOPOLY Banque pour commencer à jouer.</p><button class="primary-button" type="button" data-view="bank">Créer une partie <span aria-hidden="true">→</span></button></div>
+          <div class="module-heading"><div><p class="eyebrow">JEU DE PLATEAU</p><h1>La partie <span>en mouvement.</span></h1><p>Suivez les déplacements de votre table et gardez un œil sur le prochain tour.</p></div><span class="module-stamp">CITADELLE · PLATEAU</span></div>
+          <div id="board-empty" class="empty-state panel" hidden><span class="empty-icon" aria-hidden="true">♟</span><h2>Votre plateau vous attend.</h2><p>Créez une partie dans CITADELLE Banque pour commencer à jouer.</p><button class="primary-button" type="button" data-view="bank">Créer une partie <span aria-hidden="true">→</span></button></div>
           <div id="board-content" class="board-layout" hidden>
             <section class="board-panel panel">
               <div class="panel-heading"><div><p class="eyebrow">PLATEAU CLASSIQUE</p><h2>Les 40 cases</h2></div><span id="board-turn-label" class="turn-badge"></span></div>
@@ -133,7 +133,7 @@
         </section>
 
         <section id="view-bank" class="view module-view" data-view="bank" hidden>
-          <div class="module-heading"><div><p class="eyebrow">COMPTES & OPÉRATIONS</p><h1>La banque <span>du jeu.</span></h1><p>Les comptes fictifs de votre partie, réunis au même endroit.</p></div><span class="module-stamp">MONOPOLY · BANQUE</span></div>
+          <div class="module-heading"><div><p class="eyebrow">COMPTES & OPÉRATIONS</p><h1>La banque <span>du jeu.</span></h1><p>Les comptes fictifs de votre partie, réunis au même endroit.</p></div><span class="module-stamp">CITADELLE · BANQUE</span></div>
           <div id="bank-setup-screen" class="setup-screen">
             <div class="intro"><p class="eyebrow">LE BANQUIER, C'EST VOUS</p><h2>La partie est<br><span>entre vos mains.</span></h2><p class="intro-copy">Créez une table de 2 à 6 joueurs et choisissez le capital de départ de chacun.</p><div class="intro-detail"><span aria-hidden="true">✦</span> Sauvegarde locale sur cet appareil.</div></div>
             <form id="setup-form" class="setup-card">
@@ -165,27 +165,27 @@
         </section>
 
         <section id="view-properties" class="view module-view" data-view="properties" hidden>
-          <div class="module-heading"><div><p class="eyebrow">PATRIMOINE IMMOBILIER</p><h1>Construisez <span>votre empire.</span></h1><p>Consultez les titres disponibles et gérez les propriétés de la partie.</p></div><span class="module-stamp">MONOPOLY · PROPRIÉTÉS</span></div>
+          <div class="module-heading"><div><p class="eyebrow">PATRIMOINE IMMOBILIER</p><h1>Construisez <span>votre empire.</span></h1><p>Consultez les titres disponibles et gérez les propriétés de la partie.</p></div><span class="module-stamp">CITADELLE · PROPRIÉTÉS</span></div>
           <div class="demo-banner"><span class="banner-icon" aria-hidden="true">i</span><span>Les achats et constructions sont simulés avec les fonds de la partie. <strong>Aucune transaction réelle.</strong></span></div>
           <div class="property-summary panel"><div><p class="eyebrow">VOTRE PORTEFEUILLE</p><h2 id="property-summary-title">Les propriétés du plateau</h2></div><div class="property-summary-metrics"><span><strong id="owned-property-count">0</strong> titres possédés</span><span><strong id="property-value-total">0 M</strong> valeur d'achat</span></div></div>
-          <p id="properties-empty" class="empty-history" hidden>Créez une partie dans MONOPOLY Banque pour acheter et construire sur les propriétés.</p>
+          <p id="properties-empty" class="empty-history" hidden>Créez une partie dans CITADELLE Banque pour acheter et construire sur les propriétés.</p>
           <div id="properties-list" class="property-grid"></div>
         </section>
 
         <section id="view-travel" class="view module-view" data-view="travel" hidden>
-          <div class="module-heading"><div><p class="eyebrow">SÉJOURS & ESCALES</p><h1>La prochaine étape <span>vous attend.</span></h1><p>Des escapades fictives pour donner vie aux cases du plateau.</p></div><span class="module-stamp">MONOPOLY · VOYAGES</span></div>
+          <div class="module-heading"><div><p class="eyebrow">SÉJOURS & ESCALES</p><h1>La prochaine étape <span>vous attend.</span></h1><p>Des escapades fictives pour donner vie aux cases du plateau.</p></div><span class="module-stamp">CITADELLE · VOYAGES</span></div>
           <div class="demo-banner"><span class="banner-icon" aria-hidden="true">i</span><span>Catalogue de démonstration : les réservations ne sont pas réelles et n'impliquent aucun paiement réel.</span></div>
           <div class="travel-toolbar"><span class="section-note">Séjours imaginaires · prix en unités de jeu</span><span class="travel-filter">⌖ France & alentours</span></div>
           <div id="travel-list" class="travel-grid"></div>
         </section>
 
         <section id="view-authority" class="view module-view" data-view="authority" hidden>
-          <div class="module-heading"><div><p class="eyebrow">RÉGULATION DU JEU</p><h1>Une partie <span>équitable.</span></h1><p>Déposez un signalement fictif et suivez son traitement dans le jeu.</p></div><span class="module-stamp">MONOPOLY · AUTORITÉ</span></div>
+          <div class="module-heading"><div><p class="eyebrow">RÉGULATION DU JEU</p><h1>Une partie <span>équitable.</span></h1><p>Déposez un signalement fictif et suivez son traitement dans le jeu.</p></div><span class="module-stamp">CITADELLE · AUTORITÉ</span></div>
           <div class="demo-banner"><span class="banner-icon" aria-hidden="true">i</span><span>Cette autorité n'a aucune fonction administrative réelle. Les dossiers restent sur cet appareil.</span></div>
           <div class="authority-layout">
             <section class="panel declaration-panel"><div class="panel-heading"><div><p class="eyebrow">NOUVEAU DOSSIER</p><h2>Déclarer une situation</h2></div><span class="transaction-icon" aria-hidden="true">⚖</span></div>
               <form id="declaration-form" class="declaration-form">
-                <label class="field-label" for="declaration-market">Marché concerné</label><select id="declaration-market" class="form-select" required><option value="">Choisir un groupe</option><option>Groupe marron</option><option>Groupe bleu clair</option><option>Groupe rose</option><option>Groupe orange</option><option>Groupe rouge</option><option>Groupe jaune</option><option>Groupe vert</option><option>Groupe bleu foncé</option><option>Gares</option><option>Compagnies</option></select>
+                <label class="field-label" for="declaration-market">Marché concerné</label><select id="declaration-market" class="form-select" required><option value="">Choisir un groupe</option><option>Groupe marron</option><option>Groupe bleu clair</option><option>Groupe rose</option><option>Groupe orange</option><option>Groupe rouge</option><option>Groupe jaune</option><option>Groupe vert</option><option>Groupe bleu foncé</option><option>Ports</option><option>Compagnies</option></select>
                 <label class="field-label" for="declaration-player">Joueur concerné</label><select id="declaration-player" class="form-select" required></select>
                 <label class="field-label" for="declaration-details">Description des faits</label><textarea id="declaration-details" class="form-textarea" maxlength="500" rows="4" placeholder="Décrivez brièvement la situation dans le cadre de la partie…" required></textarea>
                 <button class="primary-button" type="submit">Enregistrer le dossier <span aria-hidden="true">→</span></button>
@@ -196,7 +196,7 @@
         </section>
 
         <section id="view-pay" class="view module-view" data-view="pay" hidden>
-          <div class="module-heading"><div><p class="eyebrow">ACHATS DU JEU</p><h1>Un paiement <span>en un geste.</span></h1><p>Réglez un achat simulé avec le compte courant de votre partie.</p></div><span class="module-stamp">MONOPOLY · PAY</span></div>
+          <div class="module-heading"><div><p class="eyebrow">ACHATS DU JEU</p><h1>Un paiement <span>en un geste.</span></h1><p>Réglez un achat simulé avec le compte courant de votre partie.</p></div><span class="module-stamp">CITADELLE · PAY</span></div>
           <div class="pay-layout">
             <section class="panel pay-form-panel"><div class="panel-heading"><div><p class="eyebrow">PAIEMENT SIMULÉ</p><h2>Récapitulatif</h2></div><span class="transaction-icon" aria-hidden="true">↗</span></div>
               <form id="pay-form" class="pay-form">
@@ -212,7 +212,7 @@
         </section>
 
         <section id="view-admin" class="view module-view" data-view="admin" hidden>
-          <div class="module-heading"><div><p class="eyebrow">VUE DE DÉMONSTRATION</p><h1>État de <span>l'écosystème.</span></h1><p>Un aperçu statique des indicateurs du Hub, sans service connecté.</p></div><span class="module-stamp">MONOPOLY · ADMIN</span></div>
+          <div class="module-heading"><div><p class="eyebrow">VUE DE DÉMONSTRATION</p><h1>État de <span>l'écosystème.</span></h1><p>Un aperçu statique des indicateurs du Hub, sans service connecté.</p></div><span class="module-stamp">CITADELLE · ADMIN</span></div>
           <div class="admin-banner"><span class="status-dot" aria-hidden="true"></span><div><strong>Environnement local de démonstration</strong><span>Aucun serveur, compte utilisateur ou service distant n'est connecté.</span></div><span class="admin-mode">HORS LIGNE</span></div>
           <div class="admin-metrics">
             <article class="metric-card panel"><span class="metric-icon">♟</span><span class="metric-label">Joueurs sur cet appareil</span><strong id="admin-player-count">0</strong><span class="metric-foot">Partie locale</span></article>
@@ -220,12 +220,12 @@
             <article class="metric-card panel"><span class="metric-icon">↗</span><span class="metric-label">Opérations fictives</span><strong id="admin-transaction-count">0</strong><span class="metric-foot">Aucun mouvement réel</span></article>
             <article class="metric-card panel"><span class="metric-icon">◷</span><span class="metric-label">Services distants</span><strong>0</strong><span class="metric-foot">Prototype autonome</span></article>
           </div>
-          <section class="panel admin-services"><div class="panel-heading"><div><p class="eyebrow">ÉTAT DES MODULES</p><h2>Applications du Hub</h2></div><span class="module-stamp">DONNÉES LOCALES</span></div><div class="service-row"><span class="service-indicator"></span><strong>Hub MONOPOLY</strong><span>Actif dans ce navigateur</span></div><div class="service-row"><span class="service-indicator"></span><strong>Banque, plateau et modules</strong><span>Prototype local disponible</span></div><div class="service-row service-row-muted"><span class="service-indicator"></span><strong>API, base de données et temps réel</strong><span>Non configurés</span></div></section>
+          <section class="panel admin-services"><div class="panel-heading"><div><p class="eyebrow">ÉTAT DES MODULES</p><h2>Applications du Hub</h2></div><span class="module-stamp">DONNÉES LOCALES</span></div><div class="service-row"><span class="service-indicator"></span><strong>Hub CITADELLE</strong><span>Actif dans ce navigateur</span></div><div class="service-row"><span class="service-indicator"></span><strong>Banque, plateau et modules</strong><span>Prototype local disponible</span></div><div class="service-row service-row-muted"><span class="service-indicator"></span><strong>API, base de données et temps réel</strong><span>Non configurés</span></div></section>
         </section>
 
         <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
       </main>
-      <footer class="footer"><span>100 % JEU · 0 % ARGENT RÉEL</span><span>Prototype local MONOPOLY · Données sauvegardées sur cet appareil</span></footer>
+      <footer class="footer"><span>100 % JEU · 0 % ARGENT RÉEL</span><span>Prototype local CITADELLE · Données sauvegardées sur cet appareil</span></footer>
     </div>
   </body>
 </html>

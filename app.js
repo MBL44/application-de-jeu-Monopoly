@@ -11,53 +11,53 @@ import {
 } from "./apps/shared/events-bus.js";
 
 const STORAGE_KEY = GAME_STORAGE_KEY;
-const CASES_STORAGE_KEY = "monopoly-authority-cases-v1";
+const CASES_STORAGE_KEY = "citadelle-authority-cases-v1";
 const BANK_ID = "bank";
 const MAX_PLAYERS = 6;
 const MAX_AMOUNT = 999999999;
 const VALID_VIEWS = ["hub", "board", "bank", "properties", "travel", "authority", "pay", "admin"];
 
 const BOARD_TILES = [
-  "Départ", "Boulevard de Belleville", "Caisse de communauté", "Rue Lecourbe", "Impôts sur le revenu",
-  "Gare Montparnasse", "Rue de Vaugirard", "Chance", "Rue de Courcelles", "Avenue de la République",
-  "Prison / simple visite", "Boulevard de la Villette", "Compagnie d'électricité", "Avenue de Neuilly",
-  "Rue de Paradis", "Gare de Lyon", "Avenue Mozart", "Caisse de communauté", "Boulevard Saint-Michel",
-  "Place Pigalle", "Parc gratuit", "Avenue Matignon", "Chance", "Boulevard Malesherbes",
-  "Avenue Henri-Martin", "Gare du Nord", "Faubourg Saint-Honoré", "Place de la Bourse",
-  "Compagnie des eaux", "Rue La Fayette", "Allez en prison", "Avenue de Breteuil", "Avenue Foch",
-  "Caisse de communauté", "Boulevard des Capucines", "Gare Saint-Lazare", "Chance",
-  "Avenue des Champs-Élysées", "Taxe de luxe", "Rue de la Paix",
+  "Départ", "Allée des Jardins", "Caisse du quartier", "Rue des Sources", "Contribution municipale",
+  "Port Aurore", "Rue des Étoiles", "Événement", "Avenue des Pins", "Avenue Centrale",
+  "Caserne / simple visite", "Boulevard des Érables", "Service électrique", "Avenue des Roses",
+  "Rue des Cerisiers", "Port Boréal", "Avenue Mélodie", "Caisse du quartier", "Boulevard des Artistes",
+  "Place des Lanternes", "Place tranquille", "Avenue Horizon", "Événement", "Boulevard des Collines",
+  "Avenue des Ormes", "Port du Nord", "Quartier des Archives", "Place du Marché",
+  "Service des eaux", "Rue des Tisserands", "Direction la caserne", "Avenue du Lac", "Avenue du Château",
+  "Caisse du quartier", "Boulevard des Hibiscus", "Port Delta", "Événement",
+  "Avenue des Lumières", "Taxe culturelle", "Rue du Lys",
 ];
 
 const PROPERTIES = [
-  { id: "belleville", name: "Boulevard de Belleville", group: "Marron", color: "brown", price: 60, houseCost: 50, tile: 1 },
-  { id: "lecourbe", name: "Rue Lecourbe", group: "Marron", color: "brown", price: 60, houseCost: 50, tile: 3 },
-  { id: "vaugirard", name: "Rue de Vaugirard", group: "Bleu clair", color: "light-blue", price: 100, houseCost: 50, tile: 6 },
-  { id: "courcelles", name: "Rue de Courcelles", group: "Bleu clair", color: "light-blue", price: 100, houseCost: 50, tile: 8 },
-  { id: "republique", name: "Avenue de la République", group: "Bleu clair", color: "light-blue", price: 120, houseCost: 50, tile: 9 },
-  { id: "villette", name: "Boulevard de la Villette", group: "Rose", color: "pink", price: 140, houseCost: 100, tile: 11 },
-  { id: "neuilly", name: "Avenue de Neuilly", group: "Rose", color: "pink", price: 140, houseCost: 100, tile: 13 },
-  { id: "paradis", name: "Rue de Paradis", group: "Rose", color: "pink", price: 160, houseCost: 100, tile: 14 },
-  { id: "mozart", name: "Avenue Mozart", group: "Orange", color: "orange", price: 180, houseCost: 100, tile: 16 },
-  { id: "saint-michel", name: "Boulevard Saint-Michel", group: "Orange", color: "orange", price: 180, houseCost: 100, tile: 18 },
-  { id: "pigalle", name: "Place Pigalle", group: "Orange", color: "orange", price: 200, houseCost: 100, tile: 19 },
-  { id: "matignon", name: "Avenue Matignon", group: "Rouge", color: "red", price: 220, houseCost: 150, tile: 21 },
-  { id: "malesherbes", name: "Boulevard Malesherbes", group: "Rouge", color: "red", price: 220, houseCost: 150, tile: 23 },
-  { id: "henri-martin", name: "Avenue Henri-Martin", group: "Rouge", color: "red", price: 240, houseCost: 150, tile: 24 },
-  { id: "faubourg", name: "Faubourg Saint-Honoré", group: "Jaune", color: "yellow", price: 260, houseCost: 150, tile: 26 },
-  { id: "bourse", name: "Place de la Bourse", group: "Jaune", color: "yellow", price: 260, houseCost: 150, tile: 27 },
-  { id: "lafayette", name: "Rue La Fayette", group: "Jaune", color: "yellow", price: 280, houseCost: 150, tile: 29 },
-  { id: "breteuil", name: "Avenue de Breteuil", group: "Vert", color: "green", price: 300, houseCost: 200, tile: 31 },
-  { id: "foch", name: "Avenue Foch", group: "Vert", color: "green", price: 320, houseCost: 200, tile: 32 },
-  { id: "capucines", name: "Boulevard des Capucines", group: "Vert", color: "green", price: 320, houseCost: 200, tile: 34 },
-  { id: "champs-elysees", name: "Avenue des Champs-Élysées", group: "Bleu foncé", color: "dark-blue", price: 350, houseCost: 200, tile: 37 },
-  { id: "paix", name: "Rue de la Paix", group: "Bleu foncé", color: "dark-blue", price: 400, houseCost: 200, tile: 39 },
-  { id: "gare-montparnasse", name: "Gare Montparnasse", group: "Gares", color: "rail", type: "station", price: 200, tile: 5 },
-  { id: "gare-lyon", name: "Gare de Lyon", group: "Gares", color: "rail", type: "station", price: 200, tile: 15 },
-  { id: "gare-nord", name: "Gare du Nord", group: "Gares", color: "rail", type: "station", price: 200, tile: 25 },
-  { id: "gare-saint-lazare", name: "Gare Saint-Lazare", group: "Gares", color: "rail", type: "station", price: 200, tile: 35 },
-  { id: "electricite", name: "Compagnie d'électricité", group: "Compagnies", color: "utility", type: "utility", price: 150, tile: 12 },
-  { id: "eaux", name: "Compagnie des eaux", group: "Compagnies", color: "utility", type: "utility", price: 150, tile: 28 },
+  { id: "belleville", name: "Allée des Jardins", group: "Marron", color: "brown", price: 60, houseCost: 50, tile: 1 },
+  { id: "lecourbe", name: "Rue des Sources", group: "Marron", color: "brown", price: 60, houseCost: 50, tile: 3 },
+  { id: "vaugirard", name: "Rue des Étoiles", group: "Bleu clair", color: "light-blue", price: 100, houseCost: 50, tile: 6 },
+  { id: "courcelles", name: "Avenue des Pins", group: "Bleu clair", color: "light-blue", price: 100, houseCost: 50, tile: 8 },
+  { id: "republique", name: "Avenue Centrale", group: "Bleu clair", color: "light-blue", price: 120, houseCost: 50, tile: 9 },
+  { id: "villette", name: "Boulevard des Érables", group: "Rose", color: "pink", price: 140, houseCost: 100, tile: 11 },
+  { id: "neuilly", name: "Avenue des Roses", group: "Rose", color: "pink", price: 140, houseCost: 100, tile: 13 },
+  { id: "paradis", name: "Rue des Cerisiers", group: "Rose", color: "pink", price: 160, houseCost: 100, tile: 14 },
+  { id: "mozart", name: "Avenue Mélodie", group: "Orange", color: "orange", price: 180, houseCost: 100, tile: 16 },
+  { id: "saint-michel", name: "Boulevard des Artistes", group: "Orange", color: "orange", price: 180, houseCost: 100, tile: 18 },
+  { id: "pigalle", name: "Place des Lanternes", group: "Orange", color: "orange", price: 200, houseCost: 100, tile: 19 },
+  { id: "matignon", name: "Avenue Horizon", group: "Rouge", color: "red", price: 220, houseCost: 150, tile: 21 },
+  { id: "malesherbes", name: "Boulevard des Collines", group: "Rouge", color: "red", price: 220, houseCost: 150, tile: 23 },
+  { id: "henri-martin", name: "Avenue des Ormes", group: "Rouge", color: "red", price: 240, houseCost: 150, tile: 24 },
+  { id: "faubourg", name: "Quartier des Archives", group: "Jaune", color: "yellow", price: 260, houseCost: 150, tile: 26 },
+  { id: "bourse", name: "Place du Marché", group: "Jaune", color: "yellow", price: 260, houseCost: 150, tile: 27 },
+  { id: "lafayette", name: "Rue des Tisserands", group: "Jaune", color: "yellow", price: 280, houseCost: 150, tile: 29 },
+  { id: "breteuil", name: "Avenue du Lac", group: "Vert", color: "green", price: 300, houseCost: 200, tile: 31 },
+  { id: "foch", name: "Avenue du Château", group: "Vert", color: "green", price: 320, houseCost: 200, tile: 32 },
+  { id: "capucines", name: "Boulevard des Hibiscus", group: "Vert", color: "green", price: 320, houseCost: 200, tile: 34 },
+  { id: "champs-elysees", name: "Avenue des Lumières", group: "Bleu foncé", color: "dark-blue", price: 350, houseCost: 200, tile: 37 },
+  { id: "paix", name: "Rue du Lys", group: "Bleu foncé", color: "dark-blue", price: 400, houseCost: 200, tile: 39 },
+  { id: "gare-montparnasse", name: "Port Aurore", group: "Ports", color: "rail", type: "station", price: 200, tile: 5 },
+  { id: "gare-lyon", name: "Port Boréal", group: "Ports", color: "rail", type: "station", price: 200, tile: 15 },
+  { id: "gare-nord", name: "Port du Nord", group: "Ports", color: "rail", type: "station", price: 200, tile: 25 },
+  { id: "gare-saint-lazare", name: "Port Delta", group: "Ports", color: "rail", type: "station", price: 200, tile: 35 },
+  { id: "electricite", name: "Service électrique", group: "Compagnies", color: "utility", type: "utility", price: 150, tile: 12 },
+  { id: "eaux", name: "Service des eaux", group: "Compagnies", color: "utility", type: "utility", price: 150, tile: 28 },
 ];
 
 const TRAVEL_OFFERS = [
@@ -589,7 +589,7 @@ function rollDice() {
     if (position === 30) {
       position = 10;
       sentToJail = true;
-      message += " Allez en prison.";
+      message += " Direction la caserne.";
     }
     state.positions[player.id] = position;
   }
@@ -732,7 +732,7 @@ function renderProperties() {
 
 function purchaseProperty(propertyId) {
   if (!state) {
-    showStatus("Créez une partie dans MONOPOLY Banque avant d'acheter.");
+    showStatus("Créez une partie dans CITADELLE Banque avant d'acheter.");
     navigateTo("bank");
     return;
   }
@@ -1121,7 +1121,7 @@ payItemSelect.addEventListener("change", updatePayTotal);
 document.querySelector("#pay-form").addEventListener("submit", (event) => {
   event.preventDefault();
   if (!state) {
-    showStatus("Créez une partie dans MONOPOLY Banque avant de payer.");
+    showStatus("Créez une partie dans CITADELLE Banque avant de payer.");
     return;
   }
   const playerId = document.querySelector("#pay-player").value;
@@ -1143,7 +1143,7 @@ document.querySelector("#pay-form").addEventListener("submit", (event) => {
     showStatus("Cette propriété n'est plus disponible pour un paiement comptant.");
     return;
   }
-  recordTransaction(player.id, BANK_ID, item.price, `MONOPOLY Pay · ${item.label}`);
+  recordTransaction(player.id, BANK_ID, item.price, `CITADELLE Pay · ${item.label}`);
   if (item.type === "property") {
     state.owners[item.id] = player.id;
     state.history[state.history.length - 1].metadata = { action: "property-purchase", propertyId: item.id };
@@ -1157,7 +1157,7 @@ document.querySelector("#pay-form").addEventListener("submit", (event) => {
 document.querySelector("#declaration-form").addEventListener("submit", (event) => {
   event.preventDefault();
   if (!state) {
-    showStatus("Créez une partie dans MONOPOLY Banque avant de déposer un dossier.");
+    showStatus("Créez une partie dans CITADELLE Banque avant de déposer un dossier.");
     return;
   }
   const market = document.querySelector("#declaration-market").value;
