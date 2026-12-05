@@ -419,6 +419,69 @@ body[data-spectator="true"] form button, body[data-spectator="true"] #roll-dice-
 .service-row > span:last-child { color: #90978e; font-size: 9px; }
 .service-row-muted .service-indicator { background: #c8b994; }
 
+.admin-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 19px; }
+.admin-heading h1 { margin: 0; font-family: Georgia, serif; font-size: 42px; }
+.admin-heading h1 span { color: var(--green); font-style: italic; }
+.admin-account { display: flex; align-items: center; gap: 9px; padding: 8px 11px; border: 1px solid #e5e5dc; border-radius: 8px; background: #fff; }
+.admin-avatar { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; background: var(--green); color: #fff; font-family: Georgia, serif; }
+.admin-account div { display: grid; gap: 2px; }
+.admin-account strong { font-size: 10px; }
+.admin-account small { color: #969d93; font-size: 8px; }
+.admin-tabs { display: flex; gap: 5px; margin-bottom: 15px; padding: 5px; border: 1px solid #e7e6dd; border-radius: 8px; background: #eeeee7; overflow-x: auto; }
+.admin-tabs button { min-width: max-content; padding: 9px 12px; border: 0; border-radius: 6px; background: transparent; color: #748078; font-size: 10px; }
+.admin-tabs button.active { background: #fff; color: var(--green); box-shadow: 0 2px 8px rgba(36,57,47,.08); font-weight: 700; }
+.admin-tab-panel { min-height: 420px; }
+.admin-dashboard-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 12px; }
+.admin-services, .admin-activity-panel { height: 100%; }
+.admin-activity-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.admin-activity-list li { display: grid; grid-template-columns: 24px 1fr; gap: 9px; padding: 10px 0; border-top: 1px solid #efeee7; }
+.admin-activity-list li:first-child { border-top: 0; }
+.activity-symbol { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: #edf2eb; color: var(--green); font-size: 10px; }
+.activity-copy { display: grid; gap: 3px; }
+.activity-copy strong { color: #536158; font-size: 9px; }
+.activity-copy span { color: #9ba198; font-size: 8px; }
+.admin-table-panel { padding: 20px; }
+.admin-primary-button, .admin-danger-button { height: 36px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--green); color: #fff; font-size: 10px; font-weight: 700; }
+.admin-primary-button:hover { background: var(--green-dark); }
+.admin-danger-button { background: #f4e8e4; color: #9a5146; }
+.admin-danger-button:hover { background: #ecd8d2; }
+.admin-table-wrap { overflow-x: auto; }
+.admin-table { width: 100%; border-collapse: collapse; }
+.admin-table th { padding: 9px 10px; border-bottom: 1px solid #e7e6de; color: #989f95; font-size: 8px; text-align: left; text-transform: uppercase; letter-spacing: .08em; }
+.admin-table td { padding: 12px 10px; border-bottom: 1px solid #f0efe8; color: #5d695f; font-size: 10px; }
+.admin-player-cell { display: flex; align-items: center; gap: 9px; }
+.admin-player-cell .player-avatar { width: 30px; height: 30px; flex-basis: 30px; }
+.admin-status { display: inline-flex; align-items: center; gap: 6px; color: #5f805f; font-size: 9px; }
+.admin-status::before { width: 6px; height: 6px; border-radius: 50%; background: #80a681; content: ""; }
+.admin-table-action { padding: 6px 8px; border: 1px solid #e5e5dc; border-radius: 5px; background: #fff; color: #6b786f; font-size: 9px; }
+.admin-table-action.danger { color: #9a5146; }
+.admin-empty { margin: 18px 0 4px; color: #9ba098; font-size: 10px; text-align: center; }
+.admin-game-list { display: grid; gap: 9px; }
+.admin-game-card { display: grid; grid-template-columns: 42px minmax(140px,1fr) repeat(3,minmax(90px,.5fr)) auto; gap: 10px; align-items: center; padding: 12px; border: 1px solid #eeede6; border-radius: 7px; }
+.game-state-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 8px; background: #edf2eb; color: var(--green); }
+.admin-game-card strong { color: #4f5e55; font-size: 11px; }
+.admin-game-card small { display: block; margin-top: 3px; color: #9da399; font-size: 8px; }
+.admin-game-actions { display: flex; justify-content: flex-end; gap: 5px; }
+.admin-settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.admin-settings-card { min-height: 285px; }
+.admin-setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-top: 1px solid #efeee7; cursor: pointer; }
+.admin-setting-row span { display: grid; gap: 3px; }
+.admin-setting-row strong { color: #536158; font-size: 10px; }
+.admin-setting-row small { color: #969d93; font-size: 8px; }
+.admin-setting-row input { width: 34px; height: 18px; accent-color: var(--green); }
+.admin-settings-card > .admin-primary-button { margin-top: 12px; }
+.admin-storage-list { margin: 0; }
+.admin-storage-list div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #efeee7; }
+.admin-storage-list dt { color: #7f897f; font-size: 9px; }
+.admin-storage-list dd { margin: 0; color: #4e5d53; font-size: 9px; font-weight: 700; }
+.admin-settings-card > .admin-danger-button { margin-top: 18px; }
+.admin-app-list { display: grid; gap: 7px; }
+.admin-app-row { display: grid; grid-template-columns: 34px minmax(160px,1fr) 100px 90px; gap: 10px; align-items: center; padding: 10px; border: 1px solid #eeede6; border-radius: 7px; }
+.admin-app-icon { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 7px; background: #edf1e9; color: var(--green); }
+.admin-app-row strong { color: #536158; font-size: 10px; }
+.admin-app-row small { color: #9ba198; font-size: 8px; }
+.admin-app-status { color: #66856b; font-size: 9px; }
+.admin-app-row button { justify-self: end; }
 .admin-login { max-width: 720px; }
 .admin-login-form label { display: block; margin-bottom: 8px; color: #5e6a62; font-size: 11px; font-weight: 600; }
 .admin-login-row { display: grid; grid-template-columns: minmax(0,1fr) 180px; gap: 10px; }
@@ -490,6 +553,15 @@ body[data-spectator="true"] form button, body[data-spectator="true"] #roll-dice-
   .property-grid, .travel-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .travel-art { height: 120px; }
   .admin-metrics { grid-template-columns: repeat(2,1fr); }
+  .admin-heading { align-items: start; }
+  .admin-heading h1 { font-size: 34px; }
+  .admin-account { display: none; }
+  .admin-dashboard-grid, .admin-settings-grid { grid-template-columns: 1fr; }
+  .admin-game-card { grid-template-columns: 38px 1fr; }
+  .admin-game-card > div:not(.game-state-icon):not(:first-child) { display: none; }
+  .admin-game-card .admin-game-actions { display: flex; grid-column: 1 / -1; }
+  .admin-app-row { grid-template-columns: 32px minmax(130px,1fr) auto; }
+  .admin-app-status { display: none; }
   .admin-login-row { grid-template-columns: 1fr; }
   .admin-login-row .primary-button { width: 100%; }
   .service-row { grid-template-columns: 12px minmax(0,1fr); }
