@@ -212,15 +212,27 @@
         </section>
 
         <section id="view-admin" class="view module-view" data-view="admin" hidden>
-          <div class="module-heading"><div><p class="eyebrow">VUE DE DÉMONSTRATION</p><h1>État de <span>l'écosystème.</span></h1><p>Un aperçu statique des indicateurs du Hub, sans service connecté.</p></div><span class="module-stamp">CITADELLE · ADMIN</span></div>
-          <div class="admin-banner"><span class="status-dot" aria-hidden="true"></span><div><strong>Environnement local de démonstration</strong><span>Aucun serveur, compte utilisateur ou service distant n'est connecté.</span></div><span class="admin-mode">HORS LIGNE</span></div>
+          <div class="module-heading"><div><p class="eyebrow">SUPERVISION</p><h1>Centre <span>d’administration.</span></h1><p>Consultez les indicateurs locaux et gérez les parties en ligne autorisées.</p></div><span class="module-stamp">CITADELLE · ADMIN</span></div>
+          <div class="admin-banner"><span class="status-dot" aria-hidden="true"></span><div><strong id="admin-environment-title">Accès administrateur</strong><span id="admin-environment-detail">Une clé autorisée est nécessaire pour superviser les instances distantes.</span></div><span class="admin-mode" id="admin-mode">SÉCURISÉ</span></div>
           <div class="admin-metrics">
             <article class="metric-card panel"><span class="metric-icon">♟</span><span class="metric-label">Joueurs sur cet appareil</span><strong id="admin-player-count">0</strong><span class="metric-foot">Partie locale</span></article>
             <article class="metric-card panel"><span class="metric-icon">▦</span><span class="metric-label">Applications du prototype</span><strong>7</strong><span class="metric-foot">Hub et modules</span></article>
             <article class="metric-card panel"><span class="metric-icon">↗</span><span class="metric-label">Opérations fictives</span><strong id="admin-transaction-count">0</strong><span class="metric-foot">Aucun mouvement réel</span></article>
-            <article class="metric-card panel"><span class="metric-icon">◷</span><span class="metric-label">Services distants</span><strong>0</strong><span class="metric-foot">Prototype autonome</span></article>
+            <article class="metric-card panel"><span class="metric-icon">◷</span><span class="metric-label">Instances distantes</span><strong id="admin-instance-count">—</strong><span class="metric-foot" id="admin-instance-foot">Accès non vérifié</span></article>
           </div>
-          <section class="panel admin-services"><div class="panel-heading"><div><p class="eyebrow">ÉTAT DES MODULES</p><h2>Applications du Hub</h2></div><span class="module-stamp">DONNÉES LOCALES</span></div><div class="service-row"><span class="service-indicator"></span><strong>Hub CITADELLE</strong><span>Actif dans ce navigateur</span></div><div class="service-row"><span class="service-indicator"></span><strong>Banque, plateau et modules</strong><span>Prototype local disponible</span></div><div class="service-row service-row-muted"><span class="service-indicator"></span><strong>API, base de données et temps réel</strong><span>Non configurés</span></div></section>
+          <section id="admin-login" class="panel admin-login">
+            <div class="panel-heading"><div><p class="eyebrow">AUTHENTIFICATION</p><h2>Ouvrir la supervision</h2></div><span class="module-stamp">CLÉ ADMIN</span></div>
+            <form id="admin-login-form" class="admin-login-form">
+              <label for="admin-secret">Clé administrateur</label>
+              <div class="admin-login-row"><input id="admin-secret" type="password" autocomplete="current-password" placeholder="Saisissez ADMIN_SECRET" required><button class="primary-button" type="submit">Se connecter <span aria-hidden="true">→</span></button></div>
+              <p class="fine-print">La clé reste en mémoire pour cet onglet et n’est pas enregistrée.</p>
+            </form>
+          </section>
+          <section id="admin-console" class="panel admin-console" hidden>
+            <div class="panel-heading"><div><p class="eyebrow">INSTANCES MULTIJOUEUR</p><h2>Parties en ligne</h2></div><div class="admin-console-actions"><button id="admin-refresh" class="quiet-button" type="button">Actualiser</button><button id="admin-logout" class="quiet-button" type="button">Déconnexion</button></div></div>
+            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Partie</th><th>État</th><th>Joueurs</th><th>Mise à jour</th><th>Actions</th></tr></thead><tbody id="admin-instance-list"><tr><td colspan="5" class="admin-empty">Chargement des instances…</td></tr></tbody></table></div>
+          </section>
+          <p id="admin-message" class="admin-message" role="status" aria-live="polite"></p>
         </section>
 
         <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
