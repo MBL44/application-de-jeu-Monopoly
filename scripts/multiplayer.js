@@ -111,7 +111,7 @@ function makeGameState(room) {
 
 class MultiplayerServer {
   constructor(server, options = {}) {
-    this.storagePath = options.storagePath || process.env.MONOPOLY_DATA_FILE ||
+    this.storagePath = options.storagePath || process.env.CITADELLE_DATA_FILE ||
       path.join(__dirname, "..", ".runtime", "multiplayer-state.json");
     this.rooms = new Map();
     this.clients = new Map();

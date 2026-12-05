@@ -1,5 +1,5 @@
 {
-  "name": "monopoly-parties-netlify",
+  "name": "citadelle-parties-netlify",
   "private": true,
   "scripts": {
     "build": "node ../../scripts/build-netlify-app.js parties"

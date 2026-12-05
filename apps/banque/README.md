@@ -1,6 +1,6 @@
-# MONOPOLY Banque
+# CITADELLE Banque
 
-Application locale de gestion des comptes fictifs du Hub MONOPOLY.
+Application locale de gestion des comptes fictifs du Hub CITADELLE.
 
 ## Démarrer
 

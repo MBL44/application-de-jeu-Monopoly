@@ -62,6 +62,6 @@ attachMultiplayer(server);
 const host = process.env.HOST || "127.0.0.1";
 server.listen(port, host, () => {
   const displayHost = host === "0.0.0.0" ? "localhost" : host;
-  console.log(`MONOPOLY disponible sur http://${displayHost}:${port}${selectedApp ? ` (${selectedApp})` : ""}`);
+  console.log(`CITADELLE disponible sur http://${displayHost}:${port}${selectedApp ? ` (${selectedApp})` : ""}`);
   console.log("Appuyez sur Ctrl+C pour arrêter le serveur.");
 });

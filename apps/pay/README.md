@@ -1,4 +1,4 @@
-# MONOPOLY Pay
+# CITADELLE Pay
 
 Application de paiement fictif pour les achats de propriété de la partie.
 
@@ -10,7 +10,7 @@ Depuis la racine du dépôt :
 npm run start:pay
 ```
 
-Ouvrez l'adresse affichée. Créez d'abord une partie dans MONOPOLY Banque.
+Ouvrez l'adresse affichée. Créez d'abord une partie dans CITADELLE Banque.
 
 ## Fonctionnalités
 

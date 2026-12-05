@@ -1,6 +1,6 @@
-# MONOPOLY Hub et applications
+# CITADELLE Hub et applications
 
-Prototype web en français comprenant le Hub, le plateau et les applications MONOPOLY Banque, Voyages, Déclaration, Pay et Parties.
+Prototype web en français comprenant le Hub, le plateau et les applications CITADELLE Banque, Voyages, Déclaration, Pay et Parties.
 
 ## Lancer le prototype local
 
@@ -43,10 +43,10 @@ Les instances peuvent être suspendues, relancées, clôturées ou archivées vi
 
 ## Applications autonomes
 
-- [MONOPOLY Banque](apps/banque/README.md) — comptes de jeu, épargne, suivi des paiements et historique exportable.
-- [MONOPOLY Voyages](apps/voyages/README.md) — séjours, portefeuille immobilier, loyers, constructions, hypothèques, négociations et enchères.
-- [Déclaration de monopole](apps/declaration/README.md) — formulaire guidé, brouillons, statuts et historique local des dossiers.
-- [MONOPOLY Pay](apps/pay/README.md) — paiements fictifs comptants ou échelonnés pour les propriétés.
-- [MONOPOLY Parties](apps/parties/README.md) — salons privés/publics, pseudonymes, spectateurs, reprise, chat et synchronisation prototype.
+- [CITADELLE Banque](apps/banque/README.md) — comptes de jeu, épargne, suivi des paiements et historique exportable.
+- [CITADELLE Voyages](apps/voyages/README.md) — séjours, portefeuille immobilier, loyers, constructions, hypothèques, négociations et enchères.
+- [Déclaration de propriété](apps/declaration/README.md) — formulaire guidé, brouillons, statuts et historique local des dossiers.
+- [CITADELLE Pay](apps/pay/README.md) — paiements fictifs comptants ou échelonnés pour les propriétés.
+- [CITADELLE Parties](apps/parties/README.md) — salons privés/publics, pseudonymes, spectateurs, reprise, chat et synchronisation prototype.
 
-Toutes les fonctions sont des simulations. Aucun compte distant, service administratif, fournisseur de voyages ou moyen de paiement n'est connecté; aucun argent réel n'est utilisé. Les notifications push, FranceConnect-Monopoly, récompenses de profil et minuteurs dédiés aux actions achat/enchère/loyer ne sont pas inclus dans ce prototype.
+Toutes les fonctions sont des simulations. Aucun compte distant, service administratif, fournisseur de voyages ou moyen de paiement n'est connecté; aucun argent réel n'est utilisé. Les notifications push, FranceConnect-Citadelle, récompenses de profil et minuteurs dédiés aux actions achat/enchère/loyer ne sont pas inclus dans ce prototype.

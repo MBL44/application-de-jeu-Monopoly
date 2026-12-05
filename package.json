@@ -1,8 +1,8 @@
 {
-  "name": "application-de-jeu-monopoly",
+  "name": "application-de-jeu-citadelle",
   "version": "1.0.0",
   "private": true,
-  "description": "Prototype local des applications MONOPOLY.",
+  "description": "Prototype local des applications CITADELLE.",
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/prepare-netlify-apps.js && next build",

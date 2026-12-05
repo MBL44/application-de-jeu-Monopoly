@@ -134,7 +134,7 @@ function renderSummary() {
   document.querySelector("#confirm-payment").disabled = !payment || payment.due > payment.player.balance;
   const note = document.querySelector("#payment-note");
   if (!payment) {
-    note.textContent = game ? "Sélectionnez un titre libre ou un échéancier à poursuivre." : "Créez d'abord une partie dans MONOPOLY Banque.";
+    note.textContent = game ? "Sélectionnez un titre libre ou un échéancier à poursuivre." : "Créez d'abord une partie dans CITADELLE Banque.";
   } else if (activePlan) {
     note.textContent = `Échéance ${activePlan.payments.length + 1} sur ${activePlan.schedule.length}. La propriété est réservée à ${payment.player.name}.`;
   } else if (installmentMode) {
@@ -176,7 +176,7 @@ function renderPayments() {
   const list = document.querySelector("#payment-history");
   list.replaceChildren();
   const payments = game
-    ? [...game.history].reverse().filter((transaction) => transaction.metadata?.paymentSource === "monopoly-pay").slice(0, 10)
+    ? [...game.history].reverse().filter((transaction) => transaction.metadata?.paymentSource === "citadelle-pay").slice(0, 10)
     : [];
   payments.forEach((transaction) => {
     const row = document.createElement("li");
@@ -228,8 +228,8 @@ function payForProperty(event) {
         payment.player.id,
         BANK_ID,
         payment.property.price,
-        `MONOPOLY Pay · ${payment.property.name}`,
-        { action: "property-purchase", propertyId: payment.property.id, paymentSource: "monopoly-pay" },
+        `CITADELLE Pay · ${payment.property.name}`,
+        { action: "property-purchase", propertyId: payment.property.id, paymentSource: "citadelle-pay" },
         (updatedGame) => { updatedGame.owners[payment.property.id] = payment.player.id; },
       );
       showMessage(`Paiement confirmé. ${payment.property.name} appartient à ${payment.player.name}.`, true);
@@ -262,11 +262,11 @@ function payForProperty(event) {
       payment.player.id,
       BANK_ID,
       payment.due,
-      `MONOPOLY Pay · ${payment.property.name} · échéance ${installmentNumber}/${nextPlan.schedule.length}`,
+      `CITADELLE Pay · ${payment.property.name} · échéance ${installmentNumber}/${nextPlan.schedule.length}`,
       {
         action: "property-installment",
         propertyId: payment.property.id,
-        paymentSource: "monopoly-pay",
+        paymentSource: "citadelle-pay",
         previousPlan,
         previousOwner,
       },

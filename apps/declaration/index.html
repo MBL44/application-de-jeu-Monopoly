@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f4ee">
-    <meta name="description" content="Déposez et suivez des déclarations fictives liées à une partie MONOPOLY.">
-    <title>Déclaration de monopole — MONOPOLY</title>
+    <meta name="description" content="Déposez et suivez des déclarations fictives liées à une partie CITADELLE.">
+    <title>Déclaration de propriété — CITADELLE</title>
     <link rel="stylesheet" href="../../styles.css">
     <link rel="stylesheet" href="../shared/standalone.css">
     <script src="../shared/config.js"></script>
@@ -14,14 +14,14 @@
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <a class="brand" href="../../index.html" data-monopoly-url="hub"><span class="brand-mark" aria-hidden="true">M</span><span class="brand-name">MONOPOLY <span>DÉCLARATION</span></span></a>
+        <a class="brand" href="../../index.html" data-citadelle-url="hub"><span class="brand-mark" aria-hidden="true">C</span><span class="brand-name">CITADELLE <span>DÉCLARATION</span></span></a>
         <nav class="app-nav" aria-label="Applications">
-          <a href="../../index.html#hub" data-monopoly-url="hub">Hub</a><a href="../banque/index.html" data-monopoly-url="banque">Banque</a><a href="../voyages/index.html" data-monopoly-url="voyages">Voyages</a><a href="../pay/index.html" data-monopoly-url="pay">Pay</a>
+          <a href="../../index.html#hub" data-citadelle-url="hub">Hub</a><a href="../banque/index.html" data-citadelle-url="banque">Banque</a><a href="../voyages/index.html" data-citadelle-url="voyages">Voyages</a><a href="../pay/index.html" data-citadelle-url="pay">Pay</a>
         </nav>
         <div class="demo-pill"><span class="status-dot" aria-hidden="true"></span> Démonstration</div>
       </header>
       <main class="standalone-content">
-        <section class="standalone-heading"><div><p class="eyebrow">RÉGULATION DU JEU</p><h1>Une partie <span>équitable.</span></h1><p>Déposez un signalement fictif et retrouvez les dossiers enregistrés sur cet appareil.</p></div><span class="module-stamp">MONOPOLY · DÉCLARATION</span></section>
+        <section class="standalone-heading"><div><p class="eyebrow">RÉGULATION DU JEU</p><h1>Une partie <span>équitable.</span></h1><p>Déposez un signalement fictif et retrouvez les dossiers enregistrés sur cet appareil.</p></div><span class="module-stamp">CITADELLE · DÉCLARATION</span></section>
         <div class="demo-banner standalone-banner"><span class="banner-icon" aria-hidden="true">i</span><span>Simulation locale : aucune autorité réelle ne reçoit ces dossiers. Les pièces jointes ne quittent pas votre appareil.</span></div>
         <section class="declaration-dashboard" aria-label="Tableau de bord des déclarations">
           <article class="panel declaration-metric"><span>Total des dossiers</span><strong id="case-total">0</strong></article>
@@ -45,7 +45,7 @@
               <section class="declaration-step" data-step="1" hidden>
                 <p class="declaration-step-title">Étape 2 sur 5 · Marché concerné</p>
                 <label class="field-label" for="market">Groupe du plateau</label>
-                <select id="market" required><option value="">Choisir un groupe</option><option>Groupe marron</option><option>Groupe bleu clair</option><option>Groupe rose</option><option>Groupe orange</option><option>Groupe rouge</option><option>Groupe jaune</option><option>Groupe vert</option><option>Groupe bleu foncé</option><option>Gares</option><option>Compagnies</option></select>
+                <select id="market" required><option value="">Choisir un groupe</option><option>Groupe marron</option><option>Groupe bleu clair</option><option>Groupe rose</option><option>Groupe orange</option><option>Groupe rouge</option><option>Groupe jaune</option><option>Groupe vert</option><option>Groupe bleu foncé</option><option>Ports</option><option>Compagnies</option></select>
                 <label class="field-label" for="player">Joueur mis en cause</label><select id="player" required></select>
                 <p class="form-help">Un seul signalement par joueur visé peut être déposé par tour de plateau.</p>
               </section>
@@ -74,11 +74,11 @@
               </div>
             </form>
           </section>
-          <section class="panel standalone-panel"><div class="panel-heading"><div><p class="eyebrow">SUIVI DE LA PARTIE</p><h2>Mes déclarations</h2></div><button id="resume-draft" class="quiet-button" type="button" hidden>Reprendre le brouillon</button></div><ol id="cases-list" class="standalone-list"></ol><p id="empty-cases" class="standalone-empty">Créez une partie dans MONOPOLY Banque; vos déclarations apparaîtront ici.</p></section>
+          <section class="panel standalone-panel"><div class="panel-heading"><div><p class="eyebrow">SUIVI DE LA PARTIE</p><h2>Mes déclarations</h2></div><button id="resume-draft" class="quiet-button" type="button" hidden>Reprendre le brouillon</button></div><ol id="cases-list" class="standalone-list"></ol><p id="empty-cases" class="standalone-empty">Créez une partie dans CITADELLE Banque; vos déclarations apparaîtront ici.</p></section>
         </div>
         <p id="message" class="standalone-message" role="status" aria-live="polite"></p>
       </main>
-      <footer class="footer"><span>100 % JEU · 0 % ARGENT RÉEL</span><span>MONOPOLY Déclaration · Dossiers locaux</span></footer>
+      <footer class="footer"><span>100 % JEU · 0 % ARGENT RÉEL</span><span>CITADELLE Déclaration · Dossiers locaux</span></footer>
     </div>
   </body>
 </html>

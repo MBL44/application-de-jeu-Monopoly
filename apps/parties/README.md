@@ -1,4 +1,4 @@
-# MONOPOLY Parties
+# CITADELLE Parties
 
 L'application Parties crée des salons privés ou publics pour 2 à 6 joueurs, avec pseudonymes, codes d'invitation, places IA, options de partie rapide/asynchrone, spectateurs, chat et reprise après déconnexion.
 
@@ -15,7 +15,7 @@ Ouvrez `http://127.0.0.1:4173`. Les parties sont enregistrées dans `.runtime/mu
 
 ## Limites du prototype
 
-Le serveur synchronise et persiste l'état, mais une partie des règles et mutations est encore initiée par les applications du navigateur. Ce n'est pas un serveur de jeu anti-triche et il ne doit pas être exposé sur Internet. Les notifications push, récompenses de profil, FranceConnect-Monopoly et minuteurs distincts pour les achats, enchères et loyers ne sont pas implémentés.
+Le serveur synchronise et persiste l'état, mais une partie des règles et mutations est encore initiée par les applications du navigateur. Ce n'est pas un serveur de jeu anti-triche et il ne doit pas être exposé sur Internet. Les notifications push, récompenses de profil, FranceConnect-Citadelle et minuteurs distincts pour les achats, enchères et loyers ne sont pas implémentés.
 
 ## Déployer le client sur Netlify
 
