@@ -1242,6 +1242,109 @@ document.querySelector("#admin-reset-data").addEventListener("click", () => {
   renderAll();
   showStatus("Les données locales ont été réinitialisées.");
 });
+let adminSecret = "";
+
+function setAdminMessage(message) {
+  document.querySelector("#admin-message").textContent = message;
+}
+
+async function loadAdminInstances() {
+  if (!adminSecret) return;
+  setAdminMessage("");
+  try {
+    const response = await fetch("/api/admin/instances", {
+      headers: { Authorization: `Bearer ${adminSecret}` },
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Accès administrateur refusé.");
+    renderAdminInstances(Array.isArray(data.instances) ? data.instances : []);
+  } catch (error) {
+    document.querySelector("#admin-instance-count").textContent = "—";
+    document.querySelector("#admin-instance-foot").textContent = "Connexion impossible";
+    setAdminMessage(error.message);
+  }
+}
+
+function formatAdminDate(value) {
+  if (!value) return "Jamais";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Inconnue" : date.toLocaleString("fr-FR");
+}
+
+function renderAdminInstances(instances) {
+  const list = document.querySelector("#admin-instance-list");
+  list.replaceChildren();
+  document.querySelector("#admin-instance-count").textContent = String(instances.length);
+  document.querySelector("#admin-instance-foot").textContent = "Instances remontées";
+  document.querySelector("#admin-environment-title").textContent = "Supervision active";
+  document.querySelector("#admin-environment-detail").textContent = "Les commandes sont envoyées à l’environnement distant configuré.";
+  document.querySelector("#admin-mode").textContent = "EN LIGNE";
+
+  if (!instances.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5;
+    cell.className = "admin-empty";
+    cell.textContent = "Aucune instance multijoueur.";
+    row.append(cell);
+    list.append(row);
+    return;
+  }
+
+  instances.forEach((instance) => {
+    const row = document.createElement("tr");
+    const code = document.createElement("td");
+    code.textContent = instance.code || instance.gameId;
+    const status = document.createElement("td");
+    const statusLabel = document.createElement("span");
+    statusLabel.className = `admin-status ${instance.status || ""}`;
+    statusLabel.textContent = instance.status || "inconnu";
+    status.append(statusLabel);
+    const players = document.createElement("td");
+    players.textContent = String(instance.playerCount || 0);
+    const updated = document.createElement("td");
+    updated.textContent = formatAdminDate(instance.updatedAt);
+    const actions = document.createElement("td");
+    actions.className = "admin-actions";
+    const actionNames = instance.status === "running"
+      ? [["pause", "Suspendre"]]
+      : instance.status === "paused"
+        ? [["resume", "Reprendre"]]
+        : instance.status === "finished" || instance.lifecycle === "closed"
+          ? [["archive", "Archiver"]]
+          : [["close", "Clôturer"]];
+    actionNames.forEach(([action, label]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `admin-action ${action === "close" ? "admin-action-danger" : ""}`;
+      button.dataset.adminAction = action;
+      button.dataset.gameId = instance.gameId;
+      button.textContent = label;
+      actions.append(button);
+    });
+    row.append(code, status, players, updated, actions);
+    list.append(row);
+  });
+}
+
+async function updateAdminInstance(gameId, action) {
+  setAdminMessage("");
+  try {
+    const response = await fetch("/api/admin/instances", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${adminSecret}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ gameId, action }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "La commande a échoué.");
+    await loadAdminInstances();
+  } catch (error) {
+    setAdminMessage(error.message);
+  }
+}
 
 document.addEventListener("click", (event) => {
   const target = event.target.closest("[data-view]");
@@ -1249,6 +1352,50 @@ document.addEventListener("click", (event) => {
     event.preventDefault();
     navigateTo(target.dataset.view);
   }
+});
+
+document.querySelector("#admin-login-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const input = document.querySelector("#admin-secret");
+  adminSecret = input.value.trim();
+  if (!adminSecret) {
+    setAdminMessage("Saisissez la clé administrateur.");
+    return;
+  }
+  await loadAdminInstances();
+  if (adminSecret) {
+    const consoleElement = document.querySelector("#admin-console");
+    const loginElement = document.querySelector("#admin-login");
+    if (consoleElement.hidden && document.querySelector("#admin-mode").textContent === "EN LIGNE") {
+      loginElement.hidden = true;
+      consoleElement.hidden = false;
+      input.value = "";
+    }
+  }
+});
+
+document.querySelector("#admin-refresh").addEventListener("click", loadAdminInstances);
+
+document.querySelector("#admin-logout").addEventListener("click", () => {
+  adminSecret = "";
+  document.querySelector("#admin-login").hidden = false;
+  document.querySelector("#admin-console").hidden = true;
+  document.querySelector("#admin-instance-count").textContent = "—";
+  document.querySelector("#admin-instance-foot").textContent = "Accès non vérifié";
+  document.querySelector("#admin-environment-title").textContent = "Accès administrateur";
+  document.querySelector("#admin-environment-detail").textContent = "Une clé autorisée est nécessaire pour superviser les instances distantes.";
+  document.querySelector("#admin-mode").textContent = "SÉCURISÉ";
+  setAdminMessage("");
+});
+
+document.querySelector("#admin-instance-list").addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-admin-action]");
+  if (!button) return;
+  const action = button.dataset.adminAction;
+  if (action === "close" && !window.confirm("Clôturer définitivement cette partie ?")) return;
+  if (action === "archive" && !window.confirm("Archiver cette partie clôturée ?")) return;
+  button.disabled = true;
+  await updateAdminInstance(button.dataset.gameId, action);
 });
 
 window.addEventListener("hashchange", () => {
